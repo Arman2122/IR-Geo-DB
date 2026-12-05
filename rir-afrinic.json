@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 1011626,
+  "entries": 0,
+  "etag": "\"6b1355a8-f6faa\"",
+  "homepage": "https://www.nro.net/about/rirs/statistics/",
+  "invalid": 0,
+  "last_modified": "Sat, 05 Dec 2026 00:07:04 GMT",
+  "license": "Registry public data",
+  "sha256": "bb1d577fa9b846597907bf6c1ad01d446926be2a0c7059b7c0d232900b5874ad",
+  "url_used": "https://ftp.ripe.net/pub/stats/afrinic/delegated-afrinic-extended-latest",
+  "validated_at": "2026-12-05T12:24:50Z"
+}

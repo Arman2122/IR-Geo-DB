@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 6872,
+  "entries": 2,
+  "etag": "",
+  "homepage": "https://www.ripe.net/manage-ips-and-asns/db/",
+  "invalid": 0,
+  "last_modified": "",
+  "license": "RIPE Database (public)",
+  "sha256": "53a86125abf637f95e4dd926c7284ad5e34e5d8e7048b7465bd31946ee5ea306",
+  "url_used": "https://rest.db.ripe.net/search.json?query-string=ORG-NAAP1-RIPE&inverse-attribute=org&type-filter=aut-num&flags=no-referenced",
+  "validated_at": "2026-12-05T12:24:50Z"
+}

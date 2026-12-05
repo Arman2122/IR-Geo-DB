@@ -1,0 +1,13 @@
+{
+  "attribution": "Contains RIPE NCC RIS data \u00a9 RIPE NCC",
+  "bytes": 5647441,
+  "entries": 1145685,
+  "etag": "\"562c51-f5c7dccd495e39ae\"",
+  "homepage": "https://www.ripe.net/analyse/internet-measurements/routing-information-service-ris/",
+  "invalid": 0,
+  "last_modified": "Sat, 05 Dec 2026 12:14:48 GMT",
+  "license": "RIPE NCC RIS data (attribution required)",
+  "sha256": "862f3430e2715c9b8243a128fe259411398a974db067dbfd149baa51af7a1715",
+  "url_used": "https://www.ris.ripe.net/dumps/riswhoisdump.IPv4.gz",
+  "validated_at": "2026-12-05T12:24:50Z"
+}

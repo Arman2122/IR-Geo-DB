@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 490746,
+  "entries": 34420,
+  "etag": "W/\"e8edbafeae7ea1f39d5a7f7361d7b7c14ecf2918135d5b67d0287042e95299b4\"",
+  "homepage": "https://github.com/hagezi/dns-blocklists",
+  "invalid": 0,
+  "last_modified": "",
+  "license": "GPL-3.0",
+  "sha256": "25e8cdd7bcd2b336a3f4861e31622d827d2f99d614f29d1d241b0a0f46a9dccd",
+  "url_used": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/ips/tif.txt",
+  "validated_at": "2026-12-05T12:24:50Z"
+}
