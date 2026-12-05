@@ -1,0 +1,9 @@
+{
+  "set": "phishing",
+  "title": "IP addresses hosting active phishing",
+  "sources": [],
+  "generated": "2026-12-05 12:24:50 UTC",
+  "version": "v2026.12.05",
+  "ipv4": [],
+  "ipv6": []
+}

@@ -1,0 +1,6 @@
+# IP addresses hosting active phishing — all CIDR
+# Entries: 0
+# Built:   2026-12-05 12:24:50 UTC   Release: v2026.12.05
+# Sources: n/a
+# Project: https://github.com/Arman2122/IR-Geo-DB
+#
