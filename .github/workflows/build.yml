@@ -215,35 +215,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          set -euo pipefail
-          # Zero-downtime publishing:
-          # - Re-run on the same day: clobber assets in-place, prune any
-          #   obsolete asset names, then update notes so latest/download/
-          #   never returns 404 mid-upload.
-          # - New day: upload all assets into a draft release first, then
-          #   publish atomically so clients never see a half-uploaded release.
-          echo "uploading $(ls release-assets | wc -l) assets"
-          if gh release view "$VERSION" >/dev/null 2>&1; then
-            echo "updating existing release $VERSION in place"
-            gh release upload "$VERSION" --clobber \
-              release-assets/* \
-              "ir-geo-db-${VERSION}.zip"
-            expected=$( (cd release-assets && ls -1; echo "ir-geo-db-${VERSION}.zip") | sort )
-            existing=$(gh release view "$VERSION" --json assets --jq '.assets[].name' | sort)
-            for stale in $(comm -23 <(printf '%s\n' "$existing") <(printf '%s\n' "$expected")); do
-              echo "removing stale asset $stale"
-              gh release delete-asset "$VERSION" "$stale" --yes
-            done
-            gh release edit "$VERSION" --title "$VERSION" --notes-file NOTES.md --draft=false --latest
-          else
-            gh release create "$VERSION" \
-              --draft \
-              --title "$VERSION" \
-              --notes-file NOTES.md \
-              release-assets/* \
-              "ir-geo-db-${VERSION}.zip"
-            gh release edit "$VERSION" --draft=false --latest
-          fi
+          # Serial, rate-paced zero-downtime publishing (<= 72 mutations/min,
+          # Retry-After backoff, SHA-256 asset verification, and draft resume)
+          # so 211+ assets never trip GitHub's 180-POST/min secondary limit
+          # and latest/download/ never serves a half-uploaded release.
+          python3 build/publish_release.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --tag "$VERSION" \
+            --title "$VERSION" \
+            --notes-file NOTES.md \
+            --target "$GITHUB_SHA" \
+            --clean-stale-drafts \
+            release-assets/* \
+            "ir-geo-db-${VERSION}.zip"
 
       - name: Push dist branch
         if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
@@ -305,7 +289,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # daily builds accumulate; keep the most recent 30
-          gh release list --limit 200 --json tagName --jq '.[].tagName' \
+          # daily builds accumulate; keep the most recent 30 published releases
+          gh release list --limit 200 --json tagName,isDraft \
+            --jq '.[] | select(.isDraft | not) | .tagName' \
             | tail -n +31 \
-            | xargs -r -I{} gh release delete {} --yes --cleanup-tag
+            | while IFS= read -r old_tag; do
+                [ -n "$old_tag" ] || continue
+                gh release delete "$old_tag" --yes --cleanup-tag </dev/null
+                sleep 1
+              done
