@@ -99,9 +99,15 @@ PROVIDERS: dict[str, dict] = {
                    "lists": ["iranserver"], "domestic": False},
     "MizbanCloud": {"orgs": ["ORG-SAML1-RIPE"],
                     "lists": ["mizbancloud"], "domestic": False},
-    "ParsPack": {"orgs": [], "lists": ["parspack"], "domestic": False},
+    "ParsPack": {"orgs": ["ORG-VVHL1-RIPE"],
+                 "lists": ["parspack"], "domestic": False},
+    "Abramad": {"orgs": ["ORG-ATID1-RIPE"], "lists": [], "domestic": False},
     "Liara": {"orgs": ["ORG-TSAL5-RIPE"], "lists": [], "domestic": False},
     "Hamravesh": {"orgs": ["ORG-PFHR1-RIPE"], "lists": [], "domestic": False},
+    "ParsVDS": {"orgs": ["ORG-PSAL1-RIPE"], "lists": [], "domestic": False},
+    "NetAfraz": {"orgs": ["ORG-NIL25-RIPE"], "lists": [], "domestic": False},
+    "Bertina": {"orgs": ["ORG-PHTC1-RIPE"], "lists": [], "domestic": False},
+    "IranHost": {"orgs": ["ORG-RRTC5-RIPE"], "lists": [], "domestic": False},
     "Server.ir": {"orgs": ["ORG-MR252-RIPE"], "lists": [], "domestic": True},
     "Dorna": {"orgs": ["ORG-DNL22-RIPE"], "lists": [], "domestic": True},
     "Regika": {"orgs": ["ORG-SC348-RIPE"], "lists": [], "domestic": True},
@@ -151,8 +157,14 @@ _RIPE_ORG_FLOOR = {
     "ORG-ENDC1-RIPE": 1,   # 2 found on 2026-10-23
     "ORG-GWSN7-RIPE": 1,   # 3 found on 2026-10-23
     "ORG-SAML1-RIPE": 1,   # 3 found on 2026-10-23
+    "ORG-VVHL1-RIPE": 1,   # 1 found on 2026-12-09 (ParsPack / Vandad Vira Hooman, AS60631)
+    "ORG-ATID1-RIPE": 1,   # 2 found on 2026-12-09 (Abramad, AS60014 / AS211325)
     "ORG-TSAL5-RIPE": 1,   # 1 found on 2026-11-20 (Liara, AS213852)
     "ORG-PFHR1-RIPE": 1,   # 1 found on 2026-11-20 (Hamravesh, AS214735)
+    "ORG-PSAL1-RIPE": 1,   # 1 found on 2026-12-09 (ParsVDS, AS208161)
+    "ORG-NIL25-RIPE": 1,   # 2 found on 2026-12-09 (NetAfraz, AS41900 / AS212216)
+    "ORG-PHTC1-RIPE": 1,   # 1 found on 2026-12-09 (Bertina, AS42043)
+    "ORG-RRTC5-RIPE": 1,   # 1 found on 2026-12-09 (IranHost, AS61055)
     "ORG-MR252-RIPE": 1,   # 1 found on 2026-11-20 (Server.ir, AS39368)
     "ORG-DNL22-RIPE": 1,   # 2 found on 2026-11-20 (Dorna, AS48592 / AS210134)
     "ORG-SC348-RIPE": 1,   # 1 found on 2026-11-20 (Regika, AS203739)
@@ -521,7 +533,7 @@ SOURCES: list[Source] = [
            homepage="https://github.com/hagezi/dns-blocklists",
            url=f"https://raw.githubusercontent.com/{HAGEZI}/main/wildcard/tif.mini-onlydomains.txt",
            mirrors=_hagezi_mirrors("wildcard/tif.mini-onlydomains.txt"),
-           min_entries=140_000, min_bytes=2_700_000,  # 213,814 entries, 3.9 MB on 2026-10-23
+           min_entries=85_000, min_bytes=1_500_000,  # 127,535 entries, 2.3 MB on 2026-12-09
            max_stale_days=7),
     # Replaces Phishing.Database, which stopped updating on 2026-10-02 and
     # listed whole platforms (sites.google.com, bit.ly, nflxvideo.net). CERT

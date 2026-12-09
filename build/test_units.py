@@ -392,9 +392,15 @@ eq(sources.PROVIDERS, {
                    "lists": ["iranserver"], "domestic": False},
     "MizbanCloud": {"orgs": ["ORG-SAML1-RIPE"],
                     "lists": ["mizbancloud"], "domestic": False},
-    "ParsPack": {"orgs": [], "lists": ["parspack"], "domestic": False},
+    "ParsPack": {"orgs": ["ORG-VVHL1-RIPE"],
+                 "lists": ["parspack"], "domestic": False},
+    "Abramad": {"orgs": ["ORG-ATID1-RIPE"], "lists": [], "domestic": False},
     "Liara": {"orgs": ["ORG-TSAL5-RIPE"], "lists": [], "domestic": False},
     "Hamravesh": {"orgs": ["ORG-PFHR1-RIPE"], "lists": [], "domestic": False},
+    "ParsVDS": {"orgs": ["ORG-PSAL1-RIPE"], "lists": [], "domestic": False},
+    "NetAfraz": {"orgs": ["ORG-NIL25-RIPE"], "lists": [], "domestic": False},
+    "Bertina": {"orgs": ["ORG-PHTC1-RIPE"], "lists": [], "domestic": False},
+    "IranHost": {"orgs": ["ORG-RRTC5-RIPE"], "lists": [], "domestic": False},
     "Server.ir": {"orgs": ["ORG-MR252-RIPE"], "lists": [], "domestic": True},
     "Dorna": {"orgs": ["ORG-DNL22-RIPE"], "lists": [], "domestic": True},
     "Regika": {"orgs": ["ORG-SC348-RIPE"], "lists": [], "domestic": True},
@@ -572,6 +578,12 @@ eq(n, 2, "allowlist count")
 eq(subtract_allowlist({"notx.com", "a.b.x.com"}, {"x.com"}, set())[0], {"notx.com"},
    "allowlist: dot-boundary match, any depth")
 
+from model import subtract_domains  # noqa: E402
+eq(subtract_domains({"ntp.org", "ir.pool.ntp.org", "notntp.org", "digikala.com"},
+                    {"ntp.org", "com"}),
+   ({"notntp.org", "digikala.com"}, 2),
+   "subtract_domains: strips apex and subdomains on dot boundaries; ignores single-label TLDs")
+
 ds = make_domainset("ir", "t", suffix=["a.ir", "xn--mgba3a4f16a", "b.xn--mgba3a4f16a",
                                        "c.com"],
                     sources=[], collapse_tld=("ir", "xn--mgba3a4f16a"))
@@ -711,12 +723,18 @@ with tempfile.TemporaryDirectory() as tmp:
        and "comment=IR-Geo-DB-X" in mk_dns,
        "mikrotik dns-reset tags and replaces only IR-Geo-DB entries")
 
-    emitters.ip_wireguard_exclude(ctx, IPSet("ir", "IR", v4=nets("2.144.0.0/14")),
-                                  nets("10.0.0.0/8"))
+    emitters.ip_wireguard_exclude(ctx, IPSet("ir", "IR", v4=nets("2.144.0.0/14"),
+                                             v6=nets("2001:790::/32")),
+                                  nets("10.0.0.0/8", "2001:db8::/32"))
     with open(os.path.join(tmp, "wireguard", "ir-exclude-allowedips.conf"), encoding="utf-8") as fh:
         wg = fh.read()
-    ok("AllowedIPs = " in wg and "2.144.0.0/14" not in wg,
-       "wireguard inverse AllowedIPs excludes ir and private ranges")
+    ok("AllowedIPs = " in wg and "2.144.0.0/14" not in wg and ":" not in wg.split("AllowedIPs =")[1],
+       "wireguard inverse AllowedIPs excludes ir and private ranges (IPv4 only)")
+    with open(os.path.join(tmp, "wireguard", "ir-exclude-dualstack-allowedips.conf"), encoding="utf-8") as fh:
+        wgd = fh.read()
+    ok("AllowedIPs = " in wgd and "2001:790::/32" not in wgd
+       and "2001:db8::/32" not in wgd and ":" in wgd.split("AllowedIPs =")[1],
+       "wireguard dual-stack inverse AllowedIPs includes IPv6 and excludes ir/reserved IPv6")
 
     emitters.ip_amnezia(ctx, IPSet("ir", "IR", v4=nets("2.144.0.0/14")))
     emitters.dom_amnezia(ctx, ds_e)

@@ -7,9 +7,12 @@
 #   - Foreign services or sites blocked inside Iran that must NOT be routed
 #     direct.
 #
-# Matching removes the exact name (and any suffix/full entry equal to it).
-# Verified: 2026-11-20
+# Matching removes the domain itself and every subdomain beneath it across both
+# suffix and exact-match entries (e.g. `ntp.org` also strips `ir.pool.ntp.org`).
+# Verified: 2026-12-09
 
 asia.pool.ntp.org       # Global NTP Pool zone, not an Iranian service
 pool.ntp.org            # Global NTP Pool
-ntp.org                 # Global NTP infrastructure
+ntp.org                 # Global NTP infrastructure (covers ir.pool.ntp.org)
+ubuntu.com              # Canonical / Ubuntu global domain (covers ir.archive.ubuntu.com)
+ooklaserver.net         # Ookla Speedtest global host namespace (covers ir.prod.hosts.ooklaserver.net)

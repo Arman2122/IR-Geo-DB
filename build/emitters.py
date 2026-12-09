@@ -226,17 +226,26 @@ def ip_wireguard(ctx: BuildContext, s: IPSet) -> None:
 
 
 def ip_wireguard_exclude(ctx: BuildContext, s: IPSet, private_nets: list) -> None:
-    """Inverse IPv4 AllowedIPs: 0.0.0.0/0 minus this set and private space.
+    """Inverse AllowedIPs: full address space minus this set and private space.
 
-    For WireGuard / AmneziaWG clients inside Iran that want everything
-    *except* Iranian and LAN traffic routed through the tunnel.
+    Emits both an IPv4-only file (for IPv4-only WireGuard peers) and a
+    dual-stack IPv4 + IPv6 file (so clients on dual-stack Iranian ISPs such as
+    Irancell and MCI do not leak IPv6 traffic outside the tunnel).
     """
-    excluded = invert_networks(s.v4 + private_nets, version=4)
-    nets = ", ".join(str(n) for n in excluded)
+    excl_v4 = invert_networks(s.v4 + private_nets, version=4)
+    nets_v4 = ", ".join(str(n) for n in excl_v4)
     write_lines(ctx, f"wireguard/{s.slug}-exclude-allowedips.conf",
-                [f"AllowedIPs = {nets}"],
+                [f"AllowedIPs = {nets_v4}"],
                 f"{s.title} — WireGuard inverse AllowedIPs (all IPv4 except {s.slug} & private)",
-                len(excluded), s.sources)
+                len(excl_v4), s.sources)
+
+    excl_v6 = invert_networks(s.v6 + private_nets, version=6)
+    excl_dual = excl_v4 + excl_v6
+    nets_dual = ", ".join(str(n) for n in excl_dual)
+    write_lines(ctx, f"wireguard/{s.slug}-exclude-dualstack-allowedips.conf",
+                [f"AllowedIPs = {nets_dual}"],
+                f"{s.title} — WireGuard dual-stack inverse AllowedIPs (all IPv4/IPv6 except {s.slug} & private)",
+                len(excl_dual), s.sources)
 
 
 def ip_amnezia(ctx: BuildContext, s: IPSet) -> None:

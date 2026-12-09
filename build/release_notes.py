@@ -226,7 +226,7 @@ def render(stats: dict, version: str) -> str:
     add("    behavior: domain")
     add("    format: mrs")
     add("    interval: 86400")
-    add(f"    url: {RAW}/mihomo/ir-domain.mrs")
+    add(f"    url: {CDN}/mihomo/ir-domain.mrs")
     add("```")
     add("</details>")
     add("")

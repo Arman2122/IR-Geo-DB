@@ -13,18 +13,21 @@
 # submit additions to bootmortis/iran-hosted-domains or
 # v2fly/domain-list-community when possible.
 #
-# Verified: 2026-11-20
+# Verified: 2026-12-09
 
 # Cloud, hosting, ISP & infrastructure
 abramad.com             # Abramad cloud (IR)
 electrotm.org           # Electro anti-sanction DNS (IR)
+fanava.com              # Fanava Group ISP & ICT (IR)
 hostiran.cloud          # HostIran cloud (ArvanCloud)
 ivira.ai                # Vira Iranian AI platform (ArvanCloud)
 mizbancloud.com         # MizbanCloud CDN / hosting (IR)
 mobinnet.net            # MobinNet ISP (IR)
 netafraz.com            # NetAfraz hosting (IR)
+parspack.org            # ParsPack cloud / CDN (AS60631, IR)
 rightel.net             # RighTel mobile operator (IR)
 shatel.net              # Shatel ISP (IR)
+soroush.app             # Soroush Plus messenger (ArvanCloud)
 taskulu.app             # Taskulu project management (ArvanCloud)
 
 # E-commerce, retail, jobs & services
@@ -40,8 +43,11 @@ irantalent.com          # IranTalent jobs (ArvanCloud)
 khanoumi.com            # Khanoumi e-commerce (Sotoon/Arvan)
 komodaa.com             # Komodaa marketplace (IR)
 paliz.org               # Paliz (ArvanCloud)
+ponisha.com             # Ponisha freelancing marketplace (IR)
 positron-shop.com       # Positron Shop (ArvanCloud)
+razi24.com              # Razi Insurance (IR)
 salamat24.com           # Salamat24 healthcare (IR)
+samaninsurance.com      # Saman Insurance (IR)
 tapsifood.com           # Tapsi Food (IR)
 
 # FinTech, payments, crypto & gold
@@ -49,6 +55,7 @@ azkivam.com             # AzkiVam BNPL (Sotoon/Arvan)
 kifpool.me              # Kifpool exchange (IR)
 milli.gold              # Milli gold platform (ArvanCloud)
 nerkhbaha.com           # NerkhBaha financial rates (ArvanCloud)
+shaparak.com            # Shaparak card payment network (IR)
 shepa.com               # Shepa payment gateway (ArvanCloud)
 technogold.gold         # TechnoGold (Sotoon/Arvan)
 tomaner.com             # Tomaner (MizbanCloud)

@@ -358,6 +358,19 @@ def subtract_allowlist(names: set[str], allow: set[str],
     return kept, len(names) - len(kept)
 
 
+def subtract_domains(names: set[str], excluded: set[str]) -> tuple[set[str], int]:
+    """Drop names that equal, or sit under, any multi-label domain in `excluded`.
+
+    Single-label entries are ignored so a typo cannot wipe an entire TLD.
+    Returns (kept, removed_count).
+    """
+    effective = {e for e in excluded if "." in e}
+    if not effective:
+        return set(names), 0
+    kept = {n for n in names if not any(p in effective for p in _parents(n))}
+    return kept, len(names) - len(kept)
+
+
 # ------------------------------------------------ sing-box rule-set ingestion
 
 

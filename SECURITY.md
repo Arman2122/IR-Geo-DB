@@ -73,8 +73,9 @@ stops, nothing is published and the previous release stays current.
   and domain anchors, `ir-full` superset integrity, format syntax, and every
   single SHA-256 digest in `SHA256SUMS` and `manifest.json`.
 - **Day-over-day guard.** The build refuses to publish if `ir` IPv4 addresses
-  fall more than 5 % against the previous release, `ir` domains more than
-  10 %, or a blocklist more than 60 %. A set whose source list changed, or a
+  fall more than 5 % against the previous release, `ir` IPv6 prefixes or `ir`
+  domains more than 10 %, `ir-cdn` IPv4 addresses more than 25 %, or any
+  domain/IP blocklist more than 60 %. A set whose source list changed, or a
   previous release that can't be fetched after retries, skips the comparison,
   and the log says why. A maintainer can override it with `allow_shrink` after
   reading why.

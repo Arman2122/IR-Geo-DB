@@ -46,6 +46,7 @@ jobs:
 
       - name: Unit tests
         run: |
+          python3 -m compileall -q build/
           python3 -W error::ResourceWarning build/geodat.py
           for t in build/test_*.py; do echo "== $t"; python3 -W error::ResourceWarning "$t" || exit 1; done
 
@@ -56,12 +57,16 @@ jobs:
       # hand, taking the sha256 from the asset's "digest" in the releases API.
       - name: Install sing-box
         env:
-          VER: "1.14.4"
-          SHA256: 699a1b510aa4396b2176d32d1181920399ebf1e267835da6f3b598d0f7c24968
+          GH_TOKEN: ${{ github.token }}
+          VER: "1.14.8"
+          SHA256: 6e8f1df4be5a483351e55a2e6ab24e21b7a2c804d2d787a7899c7a969ee9f9b7
         run: |
           set -euo pipefail
-          curl -sfL --retry 5 --retry-all-errors -o sb.tar.gz \
-            "https://github.com/SagerNet/sing-box/releases/download/v${VER}/sing-box-${VER}-linux-amd64.tar.gz"
+          ASSET="sing-box-${VER}-linux-amd64.tar.gz"
+          if ! gh release download "v${VER}" --repo SagerNet/sing-box --pattern "$ASSET" --output sb.tar.gz --clobber; then
+            curl -sSfL --retry 5 --retry-all-errors -o sb.tar.gz \
+              "https://github.com/SagerNet/sing-box/releases/download/v${VER}/${ASSET}"
+          fi
           echo "${SHA256}  sb.tar.gz" | sha256sum -c -
           tar xzf sb.tar.gz
           sudo install -m755 "sing-box-${VER}-linux-amd64/sing-box" /usr/local/bin/sing-box
@@ -70,12 +75,16 @@ jobs:
 
       - name: Install mihomo
         env:
+          GH_TOKEN: ${{ github.token }}
           VER: "v1.19.34"
           SHA256: 223fab877e5795ce780ba39902e5f0b1113c1256ae244a7160f1165e017e9ccc
         run: |
           set -euo pipefail
-          curl -sfL --retry 5 --retry-all-errors -o mihomo.gz \
-            "https://github.com/MetaCubeX/mihomo/releases/download/${VER}/mihomo-linux-amd64-${VER}.gz"
+          ASSET="mihomo-linux-amd64-${VER}.gz"
+          if ! gh release download "${VER}" --repo MetaCubeX/mihomo --pattern "$ASSET" --output mihomo.gz --clobber; then
+            curl -sSfL --retry 5 --retry-all-errors -o mihomo.gz \
+              "https://github.com/MetaCubeX/mihomo/releases/download/${VER}/${ASSET}"
+          fi
           echo "${SHA256}  mihomo.gz" | sha256sum -c -
           gunzip -f mihomo.gz
           sudo install -m755 mihomo /usr/local/bin/mihomo
@@ -264,9 +273,12 @@ jobs:
           for f in xray/geoip.dat xray/geoip-lite.dat xray/geosite.dat \
                    xray/geosite-lite.dat xray/geosite-security.dat \
                    manifest.json stats.json SHA256SUMS \
+                   sing-box/config-snippet.json clash/config-snippet.yaml \
                    adguard/block-all.txt dnsmasq/block-all-block.conf \
                    wireguard/ir-exclude-allowedips.conf \
+                   wireguard/ir-exclude-dualstack-allowedips.conf \
                    wireguard/ir-full-exclude-allowedips.conf \
+                   wireguard/ir-full-exclude-dualstack-allowedips.conf \
                    amnezia/ir-domains.json amnezia/ir-ipv4.json \
                    amnezia/ir-full-ipv4.json; do purge "$f"; done
           for s in ir private ads ads-ir malware phishing cryptominers nsfw; do

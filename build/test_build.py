@@ -372,16 +372,20 @@ with tempfile.TemporaryDirectory() as dtmp:
     with open(os.path.join(dtmp, "ir-domains-add.txt"), "w", encoding="utf-8") as fh:
         fh.write("# comment\nkhanoumi.com # shop\ndigikala.com\nfoo.ir\n")
     with open(os.path.join(dtmp, "ir-domains-exclude.txt"), "w", encoding="utf-8") as fh:
-        fh.write("asia.pool.ntp.org # global\n")
+        fh.write("ntp.org # global NTP (also strips subdomains)\n")
     h_cur = harvest(
-        ir_domains=VALUES["ir-domains"] + ["asia.pool.ntp.org"],
-        ir_v2fly=VALUES["ir-v2fly"] + ["ads-ir:adivery.ir", "private:10.in-addr.arpa"],
+        ir_domains=VALUES["ir-domains"] + ["asia.pool.ntp.org", "ir.pool.ntp.org"],
+        ir_v2fly=VALUES["ir-v2fly"] + ["full:0.ir.pool.ntp.org",
+                                       "ads-ir:adivery.ir", "private:10.in-addr.arpa"],
     )
     doms_cur, daudit_cur = build.build_domain_sets(h_cur, data_dir=dtmp)
 ok("khanoumi.com" in doms_cur["ir"].suffix, "curated add reaches ir")
-ok("asia.pool.ntp.org" not in doms_cur["ir"].suffix, "curated exclude strips global domain")
-eq((daudit_cur["curated_ir_added"], daudit_cur["curated_ir_excluded"]), (1, 1),
-   "curated audit counts only net-new non-.ir additions and actual exclusions")
+ok("asia.pool.ntp.org" not in doms_cur["ir"].suffix
+   and "ir.pool.ntp.org" not in doms_cur["ir"].suffix
+   and "0.ir.pool.ntp.org" not in doms_cur["ir"].full,
+   "curated exclude strips global domain and all subdomains across suffix and full")
+eq((daudit_cur["curated_ir_added"], daudit_cur["curated_ir_excluded"]), (1, 3),
+   "curated audit counts net-new non-.ir additions and all suffix/full exclusions")
 ok("adivery.ir" in doms_cur["ads-ir"].suffix and "adivery.ir" in doms_cur["ads"].suffix,
    "v2fly ads-ir bucket feeds ads-ir and ads")
 ok("adivery.ir" not in doms_cur["ir"].suffix and "10.in-addr.arpa" not in doms_cur["ir"].suffix,
@@ -641,6 +645,45 @@ eq(quiet(build.shrink_problems, mk(1, 1, 1),
    "malformed previous values are skipped, no crash")
 eq(quiet(build.shrink_problems, {"audit": {}, "ip_sets": {}, "domain_sets": {}},
          base)[0], [], "a missing current value is skipped too")
+
+# Extended day-over-day guards: ir IPv6 prefixes (-10%), ir-cdn IPv4 (-25%), malware IPs (-60%)
+ext_prev = {
+    "audit": {"ir_ipv4_addresses": 1000, "ir_cdn_ipv4_addresses": 1000},
+    "ip_sets": {
+        "ir": {"ipv4": 100, "ipv6": 200, "sources": ["A"]},
+        "ir-cdn": {"ipv4": 50, "ipv6": 10, "sources": ["P"]},
+        "malware": {"ipv4": 900, "ipv6": 100, "sources": ["M"]},
+    },
+    "domain_sets": {},
+}
+ext_ok = copy.deepcopy(ext_prev)
+ext_ok["ip_sets"]["ir"]["ipv6"] = 180              # -10% exact: passes
+ext_ok["audit"]["ir_cdn_ipv4_addresses"] = 750     # -25% exact: passes
+ext_ok["ip_sets"]["malware"].update(ipv4=360, ipv6=40)  # -60% exact: passes
+eq(build.shrink_problems(ext_ok, ext_prev), [],
+   "extended shrink guards: exact 10% / 25% / 60% boundaries pass")
+
+ext_bad = copy.deepcopy(ext_prev)
+ext_bad["ip_sets"]["ir"]["ipv6"] = 179             # -10.5%: trips
+ext_bad["audit"]["ir_cdn_ipv4_addresses"] = 749    # -25.1%: trips
+ext_bad["ip_sets"]["malware"].update(ipv4=350, ipv6=40)  # -61%: trips
+eq(len(build.shrink_problems(ext_bad, ext_prev)), 3,
+   "extended shrink guards: ir IPv6, ir-cdn IPv4 and malware IPs all enforce limits")
+
+# Config snippets reachability & private routing check
+with tempfile.TemporaryDirectory() as ctmp:
+    cctx = BuildContext(outdir=ctmp, timestamp="2026-12-09 00:00:00 UTC", version="v1")
+    build.write_configs(cctx, "https://raw.githubusercontent.com/Arman2122/IR-Geo-DB/dist")
+    with open(os.path.join(ctmp, "clash", "config-snippet.yaml"), encoding="utf-8") as fh:
+        clash_txt = fh.read()
+    ok("cdn.jsdelivr.net/gh/Arman2122/IR-Geo-DB@dist/mihomo/" in clash_txt
+       and "RULE-SET,private-domain,DIRECT" in clash_txt
+       and "RULE-SET,private-ip,DIRECT,no-resolve" in clash_txt,
+       "write_configs: clash snippet uses jsDelivr CDN and routes private domains/IPs direct")
+    with open(os.path.join(ctmp, "mikrotik", "auto-update.rsc"), encoding="utf-8") as fh:
+        mk_txt = fh.read()
+    ok("cdn.jsdelivr.net/gh/Arman2122/IR-Geo-DB@dist/mikrotik/ir-ipv4-reset.rsc" in mk_txt,
+       "write_configs: RouterOS auto-update includes jsDelivr fallback")
 
 # previous_stats: any failure is None, never an exception
 eq(build.PREVIOUS_STATS_URL,

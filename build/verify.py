@@ -76,12 +76,15 @@ MUST_NOT_BE_IR = [
 MUST_BE_IR_DOMAINS = [
     "ir", "xn--mgba3a4f16a", "digikala.com", "aparat.com",
     "khanoumi.com", "mizbancloud.com", "abramad.com", "netafraz.com",
+    "parspack.org", "ponisha.com", "shaparak.com",
 ]
 
-# Global / non-Iranian domains that must never appear in `ir`.
+# Global / non-Iranian domains (and any subdomain beneath them) that must never
+# appear in `ir`.
 MUST_NOT_BE_IR_DOMAINS = [
     "google.com", "cloudflare.com", "github.com",
-    "asia.pool.ntp.org", "pool.ntp.org",
+    "asia.pool.ntp.org", "pool.ntp.org", "ntp.org",
+    "ubuntu.com", "ooklaserver.net",
 ]
 
 # Shared platforms that no blocklist may cover. Every set is emitted as suffix
@@ -174,7 +177,10 @@ def main() -> int:
     v4 = load_cidrs(os.path.join(dist, "text", "ir-ipv4.txt"))
     v6 = load_cidrs(os.path.join(dist, "text", "ir-ipv6.txt"))
     cdn_v4 = load_cidrs(os.path.join(dist, "text", "ir-cdn-ipv4.txt"))
+    cdn_v6_p = os.path.join(dist, "text", "ir-cdn-ipv6.txt")
+    cdn_v6 = load_cidrs(cdn_v6_p) if os.path.exists(cdn_v6_p) else []
     full_v4 = load_cidrs(os.path.join(dist, "text", "ir-full-ipv4.txt"))
+    full_v6 = load_cidrs(os.path.join(dist, "text", "ir-full-ipv6.txt"))
     check(len(v4) > 1000, f"ir IPv4 prefix count = {len(v4)} (> 1000)")
     check(len(v6) > 100, f"ir IPv6 prefix count = {len(v6)} (> 100)")
 
@@ -200,15 +206,16 @@ def main() -> int:
               f"{addr} ({who}) is NOT in the Iranian set")
 
     private = [ipaddress.ip_network(p) for p in build.PRIVATE_RANGES]
-    for label, nets in (("ir", v4 + v6), ("ir-cdn", cdn_v4), ("ir-full", full_v4)):
+    for label, nets in (("ir", v4 + v6), ("ir-cdn", cdn_v4 + cdn_v6),
+                        ("ir-full", full_v4 + full_v6)):
         hits = [str(n) for n in nets for p in private
                 if n.version == p.version and n.overlaps(p)]
         check(not hits, f"{label}: no overlap with private/reserved ranges ({hits[:3]})")
-    # ir-full must cover every address in ir and ir-cdn
-    missing_from_full_ir, _ = model.exclude_networks(v4, full_v4)
-    missing_from_full_cdn, _ = model.exclude_networks(cdn_v4, full_v4)
+    # ir-full must cover every address in ir and ir-cdn across both families
+    missing_from_full_ir, _ = model.exclude_networks(v4 + v6, full_v4 + full_v6)
+    missing_from_full_cdn, _ = model.exclude_networks(cdn_v4 + cdn_v6, full_v4 + full_v6)
     check(not missing_from_full_ir and not missing_from_full_cdn,
-          "ir-full IPv4 is a superset of both ir and ir-cdn")
+          "ir-full (IPv4 + IPv6) is a superset of both ir and ir-cdn")
 
     # ------------------------------------------------- duplicates everywhere
     # Collapsing is the definitive test for IP redundancy: if the count drops,
@@ -475,6 +482,34 @@ def main() -> int:
               and any(ipaddress.ip_address("8.8.8.8") in n for n in wg_nets),
               f"wireguard/ir-exclude-allowedips.conf ({len(wg_nets)} CIDRs) routes 8.8.8.8 and excludes Iran")
 
+    wg_dual = os.path.join(dist, "wireguard", "ir-exclude-dualstack-allowedips.conf")
+    check(os.path.exists(wg_dual), "wireguard/ir-exclude-dualstack-allowedips.conf exists")
+    if os.path.exists(wg_dual):
+        with open(wg_dual, encoding="utf-8") as fh:
+            wgd_line = next((l.strip() for l in fh if l.startswith("AllowedIPs =")), "")
+        wgd_nets = [ipaddress.ip_network(x.strip())
+                    for x in wgd_line.removeprefix("AllowedIPs =").split(",") if x.strip()]
+        wgd_v6 = [n for n in wgd_nets if n.version == 6]
+        check(len(wgd_v6) > 50
+              and any(ipaddress.ip_address("2606:4700:4700::1111") in n for n in wgd_v6)
+              and not any(ipaddress.ip_address("2001:790::1") in n for n in wgd_v6)
+              and not any(ipaddress.ip_address("2001:db8::1") in n for n in wgd_v6),
+              f"wireguard/ir-exclude-dualstack-allowedips.conf ({len(wgd_nets)} CIDRs) routes global IPv6 and excludes Iran/reserved IPv6")
+
+    clash_cfg = os.path.join(dist, "clash", "config-snippet.yaml")
+    if os.path.exists(clash_cfg):
+        with open(clash_cfg, encoding="utf-8") as fh:
+            cc_body = fh.read()
+        check("cdn.jsdelivr.net" in cc_body and "private-domain" in cc_body and "private-ip" in cc_body,
+              "clash/config-snippet.yaml uses jsDelivr CDN and routes private domains/IPs direct")
+
+    auto_rsc = os.path.join(dist, "mikrotik", "auto-update.rsc")
+    if os.path.exists(auto_rsc):
+        with open(auto_rsc, encoding="utf-8") as fh:
+            ar_body = fh.read()
+        check("cdn.jsdelivr.net" in ar_body,
+              "mikrotik/auto-update.rsc includes jsDelivr CDN mirror fallback")
+
     for am_fn in ("ir-domains.json", "ir-ipv4.json", "ir-full-ipv4.json"):
         am_path = os.path.join(dist, "amnezia", am_fn)
         ok_am = False
@@ -494,9 +529,14 @@ def main() -> int:
     missing_ir_doms = [d for d in MUST_BE_IR_DOMAINS if d not in ir_names]
     check(not missing_ir_doms,
           f"text/ir-domains.txt contains all Iranian anchor domains (missing {missing_ir_doms})")
-    leaked_ir_doms = [d for d in MUST_NOT_BE_IR_DOMAINS if d in ir_names]
+    bad_ir_set = set(MUST_NOT_BE_IR_DOMAINS)
+    leaked_ir_doms = sorted(
+        n for n in ir_names
+        if any(".".join(n.split(".")[i:]) in bad_ir_set
+               for i in range(len(n.split("."))))
+    )
     check(not leaked_ir_doms,
-          f"text/ir-domains.txt excludes global non-Iranian domains (found {leaked_ir_doms})")
+          f"text/ir-domains.txt excludes global non-Iranian domains and subdomains (found {leaked_ir_doms[:5]})")
 
     stored_psl = fetch.StateStore(args.lkg_dir).load("psl")
     if stored_psl is None:

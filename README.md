@@ -148,7 +148,9 @@ rules:
   - MATCH,PROXY
 ```
 
-Clients without `.mrs` support can use the YAML providers in `clash/` with
+A fuller ready-made snippet (including `private-domain`, `private-ip` and
+ad/threat blocking over jsDelivr) ships as `clash/config-snippet.yaml`. Clients
+without `.mrs` support can use the YAML providers in `clash/` with
 `format: yaml`.
 </details>
 
@@ -167,8 +169,9 @@ Address-list:
 while leaving DNS-populated dynamic entries alone. `ir-ipv4.rsc` appends
 instead.
 
-Self-updating — paste once, it maintains itself and refuses to import a
-truncated download:
+Self-updating — paste once, it maintains itself, falls back automatically to
+the jsDelivr CDN mirror if `raw.githubusercontent.com` is filtered, and refuses
+to import a truncated download:
 
 ```
 /tool fetch mode=https dst-path=setup.rsc \
@@ -261,10 +264,12 @@ that line, destroy and reload that set once.
 **pfSense / OPNsense** — Firewall → Aliases → *URL Table (IPs)* → point at
 `.../dist/text/ir-ipv4.txt`, refresh daily.
 
-**WireGuard / AmneziaWG** — `wireguard/ir-exclude-allowedips.conf` (and
-`ir-full-exclude-allowedips.conf`) carry ready-made `AllowedIPs =` lines equal
-to `0.0.0.0/0` minus Iran and private/LAN ranges, so non-Iranian traffic goes
-over the tunnel while Iranian and local traffic stays direct.
+**WireGuard / AmneziaWG** — `wireguard/ir-exclude-allowedips.conf` (IPv4) and
+`wireguard/ir-exclude-dualstack-allowedips.conf` (IPv4 + IPv6, recommended on
+dual-stack Iranian ISPs such as Irancell, MCI and Shatel so IPv6 traffic cannot
+leak outside the tunnel) carry ready-made `AllowedIPs =` lines equal to the
+full address space minus Iran and private/reserved ranges. Equivalent
+`ir-full-exclude-*` variants also exclude Iranian CDN foreign edges, and
 `wireguard/ir-allowedips.conf` provides the positive set.
 
 **AmneziaVPN** — import `amnezia/ir-domains.json`, `amnezia/ir-ipv4.json` or
@@ -411,16 +416,21 @@ not subtracted, because ParsPack's real edges are on Vultr.
 | Derak | `ORG-ENDC1-RIPE` | yes | `ir-cdn` / `ir-full` |
 | IranServer | `ORG-GWSN7-RIPE` | yes | `ir-cdn` / `ir-full` |
 | MizbanCloud | `ORG-SAML1-RIPE` | yes | `ir-cdn` / `ir-full` |
-| ParsPack | none — it owns no ASN | yes, the only source | `ir-cdn` / `ir-full` |
+| ParsPack | `ORG-VVHL1-RIPE` | yes | `ir-cdn` / `ir-full` |
+| Abramad | `ORG-ATID1-RIPE` | none — ASNs only | `ir-cdn` / `ir-full` |
 | Liara | `ORG-TSAL5-RIPE` | none — ASNs only | `ir-cdn` / `ir-full` |
 | Hamravesh | `ORG-PFHR1-RIPE` | none — ASNs only | `ir-cdn` / `ir-full` |
+| ParsVDS | `ORG-PSAL1-RIPE` | none — ASNs only | `ir-cdn` / `ir-full` |
+| NetAfraz | `ORG-NIL25-RIPE` | none — ASNs only | `ir-cdn` / `ir-full` |
+| Bertina | `ORG-PHTC1-RIPE` | none — ASNs only | `ir-cdn` / `ir-full` |
+| IranHost | `ORG-RRTC5-RIPE` | none — ASNs only | `ir-cdn` / `ir-full` |
 | Server.ir | `ORG-MR252-RIPE` | none — ASNs only | domestic (also in `ir`) |
 | Dorna | `ORG-DNL22-RIPE` | none — ASNs only | domestic (also in `ir`) |
 | Regika | `ORG-SC348-RIPE` | none — ASNs only | domestic (also in `ir`) |
 
-`ir-cdn` was 97,944 IPv4 addresses (232 IPv4 + 30 IPv6 prefixes) on 2026-11-20.
-`stats.json` records each provider's ASNs and address counts under
-`audit.providers`.
+`ir-cdn` covers ~140,000 IPv4 addresses (plus IPv6) across 16 verified Iranian
+cloud, CDN and hosting operators. `stats.json` records each provider's ASNs and
+address counts under `audit.providers`.
 
 ## Sources
 
@@ -560,11 +570,12 @@ remains. The two required sources — RIPE NCC's delegation file and the Iranian
 domain list — stop the build instead, and yesterday's release stays.
 
 **Day-over-day guard.** The build compares itself with the previous release and
-refuses to publish if `ir` IPv4 addresses fall more than 5 %, `ir` domains more
-than 10 %, or a blocklist more than 60 %. It skips a set whose source list
-changed, and does nothing if the previous release can't be fetched even after
-retries; the log says why. A manual run of the workflow has an `allow_shrink`
-switch for use after reading why.
+refuses to publish if `ir` IPv4 addresses fall more than 5 %, `ir` IPv6
+prefixes or `ir` domains more than 10 %, `ir-cdn` IPv4 addresses more than
+25 %, or any domain/IP blocklist more than 60 %. It skips a set whose source
+list changed, and does nothing if the previous release can't be fetched even
+after retries; the log says why. A manual run of the workflow has an
+`allow_shrink` switch for use after reading why.
 
 **Zero-downtime releases and provenance.** New daily releases are uploaded as a
 draft and published atomically once every asset is in place; same-day re-runs
@@ -643,10 +654,11 @@ build/fetch.py          mirrors, conditional requests, transfer deadlines, valid
 build/bgp.py            routing adjustment, RFC 6811 RPKI ROV and provider prefixes
 build/emitters.py       one function per output format
 build/build.py          orchestration and set-level guards
-build/release_notes.py  release notes from stats.json
-build/verify.py         post-build acceptance checks and SHA-256 verification
-build/test_*.py         offline tests (testkit.py is their shared helper)
-data/                   curated Iranian domain additions and global-domain exclusions
+build/release_notes.py   release notes from stats.json
+build/publish_release.py rate-paced, zero-downtime GitHub release publisher
+build/verify.py          post-build acceptance checks and SHA-256 verification
+build/test_*.py          offline tests (testkit.py is their shared helper)
+data/                    curated Iranian domain additions and global-domain exclusions
 ```
 
 ## Branches

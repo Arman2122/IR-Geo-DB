@@ -29,7 +29,7 @@ import sources  # noqa: E402
 from emitters import BuildContext  # noqa: E402
 from model import (DomainSet, IPSet, clean_domain, exclude_networks,  # noqa: E402
                    make_domainset, make_ipset, parse_networks, psl_filter,
-                   public_suffixes, subtract_allowlist)
+                   public_suffixes, subtract_allowlist, subtract_domains)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(REPO_ROOT, "data")
@@ -39,7 +39,9 @@ PRIVATE_RANGES = [
     "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24",
     "192.88.99.0/24", "192.168.0.0/16", "198.18.0.0/15", "198.51.100.0/24",
     "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4", "255.255.255.255/32",
-    "::1/128", "fc00::/7", "fe80::/10", "ff00::/8", "::/128",
+    "::/128", "::1/128", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64",
+    "2001:2::/48", "2001:db8::/32", "2002::/16", "fc00::/7", "fe80::/10",
+    "ff00::/8",
 ]
 
 # Baseline local/private DNS suffixes (RFC 6761 / 8375 / 6762), merged with
@@ -107,6 +109,8 @@ PREVIOUS_STATS_URL = ("https://github.com/Arman2122/IR-Geo-DB/releases/latest/"
 # The most a set may lose against the previous release, in whole percent. A
 # drop of exactly the limit passes; only a larger one refuses the publish.
 IR_IPV4_SHRINK_PCT = 5
+IR_IPV6_SHRINK_PCT = 10
+IR_CDN_SHRINK_PCT = 25
 IR_DOMAIN_SHRINK_PCT = 10
 BLOCKLIST_SHRINK_PCT = 60
 BLOCKLIST_SETS = ("ads", "ads-ir", "malware", "phishing", "cryptominers",
@@ -423,6 +427,7 @@ def build_ip_sets(h: fetch.Harvest, strict_exclude: bool) -> tuple[dict, dict]:
     audit["ir_ipv4_addresses"] = sum(n.num_addresses for n in ir.v4)
     audit["ir_ipv4_prefixes"] = len(ir.v4)
     audit["ir_ipv6_prefixes"] = len(ir.v6)
+    audit["ir_cdn_ipv4_addresses"] = sum(n.num_addresses for n in cdn.v4)
 
     return ({"ir": ir, "ir-cdn": cdn, "ir-full": full, "private": private,
              "malware": malware_ip, "phishing": phishing_ip}, audit)
@@ -488,10 +493,9 @@ def _ir_domains(h: fetch.Harvest, psl_rules: list[str],
 
     excluded_count = 0
     if curated_exclude:
-        before = len(raw.suffix) + len(raw.full)
-        raw.suffix -= curated_exclude
-        raw.full -= curated_exclude
-        excluded_count = before - (len(raw.suffix) + len(raw.full))
+        raw.suffix, dropped_s = subtract_domains(raw.suffix, curated_exclude)
+        raw.full, dropped_f = subtract_domains(raw.full, curated_exclude)
+        excluded_count = dropped_s + dropped_f
 
     if psl_rules:
         kept, removed = psl_filter(raw.suffix, psl_rules,
@@ -791,14 +795,16 @@ def write_configs(ctx: BuildContext, base_url: str) -> None:
     }
     emitters.write_json(ctx, "sing-box/config-snippet.json", singbox, 7)
 
+    clash_base = cdn_url if "raw.githubusercontent.com" in base_url else base_url
     clash_yaml = ["rule-providers:"]
-    for tag, behavior in (("ir-domain", "domain"), ("ir-ip", "ipcidr"),
+    for tag, behavior in (("ir-domain", "domain"), ("private-domain", "domain"),
+                          ("ir-ip", "ipcidr"), ("private-ip", "ipcidr"),
                           ("ads-domain", "domain"), ("malware-domain", "domain"),
                           ("phishing-domain", "domain")):
         clash_yaml += [
             f"  {tag}:", "    type: http", f"    behavior: {behavior}",
             "    format: mrs", "    interval: 86400",
-            f"    url: {base_url}/mihomo/{tag}.mrs",
+            f"    url: {clash_base}/mihomo/{tag}.mrs",
             f"    path: ./ruleset/{tag}.mrs",
         ]
     clash_yaml += [
@@ -807,14 +813,18 @@ def write_configs(ctx: BuildContext, base_url: str) -> None:
         "  - RULE-SET,malware-domain,REJECT",
         "  - RULE-SET,phishing-domain,REJECT",
         "  - RULE-SET,ir-domain,DIRECT",
+        "  - RULE-SET,private-domain,DIRECT",
         "  - RULE-SET,ir-ip,DIRECT,no-resolve",
+        "  - RULE-SET,private-ip,DIRECT,no-resolve",
         "  - MATCH,PROXY",
     ]
     emitters.write_lines(ctx, "clash/config-snippet.yaml", clash_yaml,
-                         "Mihomo / Clash.Meta configuration snippet", 5, [])
+                         "Mihomo / Clash.Meta configuration snippet", 7, [])
 
     # The scheduler's policy must cover the script's, or RouterOS refuses to
-    # run it ("not enough permissions"), so both carry the same list.
+    # run it ("not enough permissions"), so both carry the same list. Falls
+    # back to jsDelivr (direct 200 OK, no redirect) when raw.githubusercontent
+    # is filtered inside Iran.
     policy = "ftp,read,write,test,policy"
     mikrotik = [
         # pasting the installer again replaces it instead of failing on
@@ -824,9 +834,15 @@ def write_configs(ctx: BuildContext, base_url: str) -> None:
         "/system script",
         f"add name=IR-Geo-Update policy={policy} source={{",
         f':local url "{base_url}/mikrotik/ir-ipv4-reset.rsc"',
+        f':local fallback "{cdn_url}/mikrotik/ir-ipv4-reset.rsc"',
         ':do { /file remove [find name="ir-geo.rsc"] } on-error={}',
-        ':do { /tool fetch url=$url mode=https dst-path="ir-geo.rsc" } on-error={',
-        '  :log error "IR-Geo: fetch failed, address list left untouched"',
+        ':local ok false',
+        ':do { /tool fetch url=$url mode=https dst-path="ir-geo.rsc"; :set ok true } on-error={}',
+        ':if (!$ok) do={',
+        '  :do { /tool fetch url=$fallback mode=https dst-path="ir-geo.rsc"; :set ok true } on-error={}',
+        '}',
+        ':if (!$ok) do={',
+        '  :log error "IR-Geo: fetch failed on primary and CDN mirror, address list left untouched"',
         '  :error "fetch failed" }',
         ":delay 5s",
         ':if ([:len [/file find name="ir-geo.rsc"]] = 0) do={ :error "no file" }',
@@ -1038,15 +1054,20 @@ def sanity_check(ips: dict, doms: dict) -> None:
     private_v4 = [ipaddress.ip_network(p) for p in PRIVATE_RANGES if ":" not in p]
     if any(n.overlaps(p) for n in ir_nets for p in private_v4):
         problems.append("RFC 1918 / private range leaked into the Iranian IPv4 set")
+    private_v6 = [ipaddress.ip_network(p) for p in PRIVATE_RANGES if ":" in p]
+    if any(n.overlaps(p) for n in ips["ir"].v6 for p in private_v6):
+        problems.append("RFC 6890 / private range leaked into the Iranian IPv6 set")
     for tld in IR_TLDS:
         if tld not in doms["ir"].suffix:
             problems.append(f"collapsed TLD {tld!r} missing from ir domains")
     for anchor in ("digikala.com", "aparat.com"):
         if anchor not in doms["ir"].suffix:
             problems.append(f"anchor domain {anchor!r} missing from ir domains")
-    for bad_dom in ("google.com", "cloudflare.com", "asia.pool.ntp.org"):
-        if bad_dom in doms["ir"].suffix or bad_dom in doms["ir"].full:
-            problems.append(f"non-Iranian domain {bad_dom!r} leaked into ir domains")
+    all_ir_doms = doms["ir"].suffix | doms["ir"].full
+    _, leaked_bad = subtract_domains(
+        all_ir_doms, {"google.com", "cloudflare.com", "ntp.org", "ubuntu.com"})
+    if leaked_bad:
+        problems.append("non-Iranian global domain leaked into ir domains")
 
     if problems:
         for p in problems:
@@ -1113,6 +1134,11 @@ def _domain_count(stats, slug: str) -> int | None:
     return None if None in parts else sum(parts)
 
 
+def _ip_count(stats, slug: str) -> int | None:
+    parts = [_count(_dig(stats, "ip_sets", slug, k)) for k in ("ipv4", "ipv6")]
+    return None if None in parts else sum(parts)
+
+
 def shrink_problems(now: dict, prev: dict | None) -> list[str]:
     """Sets that lost more than their limit since the previous release.
 
@@ -1127,8 +1153,16 @@ def shrink_problems(now: dict, prev: dict | None) -> list[str]:
     checks = [("ir IPv4 addresses",
                lambda s: _count(_dig(s, "audit", "ir_ipv4_addresses")),
                ("ip_sets", "ir"), IR_IPV4_SHRINK_PCT),
+              ("ir IPv6 prefixes",
+               lambda s: _count(_dig(s, "ip_sets", "ir", "ipv6")),
+               ("ip_sets", "ir"), IR_IPV6_SHRINK_PCT),
+              ("ir-cdn IPv4 addresses",
+               lambda s: _count(_dig(s, "audit", "ir_cdn_ipv4_addresses")),
+               ("ip_sets", "ir-cdn"), IR_CDN_SHRINK_PCT),
               ("ir domains", lambda s: _domain_count(s, "ir"),
-               ("domain_sets", "ir"), IR_DOMAIN_SHRINK_PCT)]
+               ("domain_sets", "ir"), IR_DOMAIN_SHRINK_PCT),
+              ("malware IPs", lambda s: _ip_count(s, "malware"),
+               ("ip_sets", "malware"), BLOCKLIST_SHRINK_PCT)]
     for slug in BLOCKLIST_SETS:
         checks.append((slug, lambda s, slug=slug: _domain_count(s, slug),
                        ("domain_sets", slug), BLOCKLIST_SHRINK_PCT))
