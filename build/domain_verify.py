@@ -50,6 +50,7 @@ import struct
 import tempfile
 import threading
 import time
+import zlib
 from bisect import bisect_right
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -82,8 +83,8 @@ MIN_ANOMALY_SAMPLE = 200
 DEFAULT_TRANCO_BATCH = 25_000
 DEFAULT_CORPUS_BUDGET_S = 1200.0
 DEFAULT_DISCOVERY_BUDGET_S = 240.0
-UDP_WORKERS = 32
-DOH_WORKERS = 32
+UDP_WORKERS = 128
+DOH_WORKERS = 96
 
 PROVIDERS = {
     "cloudflare": {
@@ -300,7 +301,7 @@ def decode_dns_response(buf: bytes, expected_qid: int | None = None) -> tuple[in
 class HybridDNSResolver:
     """Thread-safe dual-provider resolver (unpoisoned UDP/53 or RFC 8484 DoH)."""
 
-    def __init__(self, udp_timeout: float = 1.5, doh_timeout: float = 5.0):
+    def __init__(self, udp_timeout: float = 0.7, doh_timeout: float = 4.0):
         self.udp_timeout = udp_timeout
         self.doh_timeout = doh_timeout
         self.mode = "uninitialised"   # "udp" | "doh" | "offline"
@@ -310,6 +311,8 @@ class HybridDNSResolver:
         self._sockets: list[socket.socket] = []
         self._https_conns: list[http.client.HTTPSConnection] = []
         self._rr = 0
+        self._udp_ok = 0
+        self._udp_fail = 0
 
     def close(self) -> None:
         with self._lock:
@@ -367,12 +370,13 @@ class HybridDNSResolver:
                 self._https_conns.append(conn)
         return conn
 
-    def query_udp(self, provider: str, qname: str, qtype: int = QTYPE_A) -> DNSResult:
+    def query_udp(self, provider: str, qname: str, qtype: int = QTYPE_A,
+                  attempts: int = 2) -> DNSResult:
         servers = PROVIDERS[provider]["udp"]
         self._rr = (self._rr + 1) & 0x7FFFFFFF
         server = servers[self._rr % len(servers)]
         sock = self._get_udp_socket()
-        for attempt in range(2):
+        for attempt in range(max(1, attempts)):
             qid = random.randint(1, 65534)
             try:
                 wire = encode_dns_query(qname, qtype=qtype, qid=qid)
@@ -420,6 +424,8 @@ class HybridDNSResolver:
                 if resp.status == 200:
                     _, parsed = decode_dns_response(raw)
                     return parsed
+                if resp.status == 429:
+                    time.sleep(0.15)
             except (http.client.HTTPException, OSError, TimeoutError, ValueError):
                 self._drop_doh_conn(host)
         return DNSResult(rcode=-1)
@@ -452,11 +458,18 @@ class HybridDNSResolver:
 
     def query(self, provider: str, qname: str, qtype: int = QTYPE_A) -> DNSResult:
         if self.mode == "udp":
-            res = self.query_udp(provider, qname, qtype)
+            res = self.query_udp(provider, qname, qtype, attempts=1)
             if res.truncated or res.rcode in (-1, RCODE_REFUSED):
+                with self._lock:
+                    self._udp_fail += 1
+                    if self._udp_fail >= 64 and self._udp_fail > self._udp_ok:
+                        self.mode = "doh"
                 doh = self.query_doh(provider, qname, qtype)
                 if doh.rcode != -1:
                     return doh
+            else:
+                with self._lock:
+                    self._udp_ok += 1
             return res
         if self.mode == "doh":
             return self.query_doh(provider, qname, qtype)
@@ -494,30 +507,33 @@ def classify_domain(
     ir_target: IntervalSet,
     parking: IntervalSet,
     bogons: IntervalSet,
+    primary: str = "cloudflare",
 ) -> str:
     """Classify `domain` into `alive_ir`, `alive_ext`, `parked`, `dead`, or `unknown`."""
-    res_cf = resolver.query("cloudflare", domain, QTYPE_A)
+    secondary = "google" if primary == "cloudflare" else "cloudflare"
+    res_pri = resolver.query(primary, domain, QTYPE_A)
 
-    if res_cf.rcode == RCODE_NOERROR and res_cf.v4:
-        usable = _usable_ips(res_cf.v4, bogons)
+    if res_pri.rcode == RCODE_NOERROR and res_pri.v4:
+        usable = _usable_ips(res_pri.v4, bogons)
         if not usable:
             return "unknown"
         return _classify_ips(usable, ir_target, parking)
 
-    if res_cf.rcode == RCODE_NXDOMAIN:
+    if res_pri.rcode == RCODE_NXDOMAIN:
         # RFC 8020: NXDOMAIN covers the entire subtree, including www.<domain>.
-        # Require independent agreement from Google before declaring it dead.
-        res_gg = resolver.query("google", domain, QTYPE_A)
-        if res_gg.rcode == RCODE_NXDOMAIN:
+        # Require independent agreement from the secondary provider before
+        # declaring it dead.
+        res_sec = resolver.query(secondary, domain, QTYPE_A)
+        if res_sec.rcode == RCODE_NXDOMAIN:
             return "dead"
-        if res_gg.rcode == RCODE_NOERROR and res_gg.v4:
-            usable_g = _usable_ips(res_gg.v4, bogons)
-            return _classify_ips(usable_g, ir_target, parking) if usable_g else "unknown"
+        if res_sec.rcode == RCODE_NOERROR and res_sec.v4:
+            usable_s = _usable_ips(res_sec.v4, bogons)
+            return _classify_ips(usable_s, ir_target, parking) if usable_s else "unknown"
         return "unknown"
 
-    if res_cf.rcode == RCODE_NOERROR and not res_cf.v4:
+    if res_pri.rcode == RCODE_NOERROR and not res_pri.v4:
         # NODATA on apex A: check IPv6 AAAA and `www.<domain>` A before deciding.
-        res_v6 = resolver.query("cloudflare", domain, QTYPE_AAAA)
+        res_v6 = resolver.query(primary, domain, QTYPE_AAAA)
         if res_v6.rcode == RCODE_NOERROR and res_v6.v6:
             usable6 = _usable_ips(res_v6.v6, bogons)
             if usable6:
@@ -525,33 +541,39 @@ def classify_domain(
 
         www_name = domain if domain.startswith("www.") else f"www.{domain}"
         if www_name != domain:
-            res_www = resolver.query("cloudflare", www_name, QTYPE_A)
+            res_www = resolver.query(primary, www_name, QTYPE_A)
             if res_www.rcode == RCODE_NOERROR and res_www.v4:
                 usable_w = _usable_ips(res_www.v4, bogons)
                 if usable_w:
                     return _classify_ips(usable_w, ir_target, parking)
 
-        # Confirm empty apex + www on Google before marking NODATA dead.
-        gg_apex = resolver.query("google", domain, QTYPE_A)
-        if gg_apex.rcode == RCODE_NOERROR and gg_apex.v4:
-            usable_ga = _usable_ips(gg_apex.v4, bogons)
-            if usable_ga:
-                return _classify_ips(usable_ga, ir_target, parking)
-        gg_v6 = resolver.query("google", domain, QTYPE_AAAA)
-        if gg_v6.rcode == RCODE_NOERROR and gg_v6.v6:
-            usable_g6 = _usable_ips(gg_v6.v6, bogons)
-            if usable_g6:
-                return _classify_ips(usable_g6, ir_target, parking)
+        # Confirm empty apex + www on secondary before marking NODATA dead.
+        sec_apex = resolver.query(secondary, domain, QTYPE_A)
+        if sec_apex.rcode == RCODE_NOERROR and sec_apex.v4:
+            usable_sa = _usable_ips(sec_apex.v4, bogons)
+            if usable_sa:
+                return _classify_ips(usable_sa, ir_target, parking)
+        sec_v6 = resolver.query(secondary, domain, QTYPE_AAAA)
+        if sec_v6.rcode == RCODE_NOERROR and sec_v6.v6:
+            usable_s6 = _usable_ips(sec_v6.v6, bogons)
+            if usable_s6:
+                return _classify_ips(usable_s6, ir_target, parking)
         if www_name != domain:
-            gg_www = resolver.query("google", www_name, QTYPE_A)
-            if gg_www.rcode == RCODE_NOERROR and gg_www.v4:
-                usable_gw = _usable_ips(gg_www.v4, bogons)
-                if usable_gw:
-                    return _classify_ips(usable_gw, ir_target, parking)
-        if gg_apex.rcode in (RCODE_NOERROR, RCODE_NXDOMAIN):
+            sec_www = resolver.query(secondary, www_name, QTYPE_A)
+            if sec_www.rcode == RCODE_NOERROR and sec_www.v4:
+                usable_sw = _usable_ips(sec_www.v4, bogons)
+                if usable_sw:
+                    return _classify_ips(usable_sw, ir_target, parking)
+        if sec_apex.rcode in (RCODE_NOERROR, RCODE_NXDOMAIN):
             return "dead"
         return "unknown"
 
+    # Primary timed out or returned SERVFAIL/REFUSED: check secondary for live A
+    res_sec = resolver.query(secondary, domain, QTYPE_A)
+    if res_sec.rcode == RCODE_NOERROR and res_sec.v4:
+        usable_s = _usable_ips(res_sec.v4, bogons)
+        if usable_s:
+            return _classify_ips(usable_s, ir_target, parking)
     return "unknown"
 
 
@@ -796,8 +818,10 @@ def verify_and_discover(
                 to_probe_known.append(dom)
 
         def probe_one(d: str) -> tuple[str, str]:
+            pri = "cloudflare" if (zlib.crc32(d.encode("ascii")) & 1) == 0 else "google"
             return d, classify_domain(
-                d, resolver, ir_target=ir_target, parking=parking, bogons=bogons)
+                d, resolver, ir_target=ir_target, parking=parking,
+                bogons=bogons, primary=pri)
 
         known_results = _probe_batch(
             to_probe_known, probe_one, workers=workers,

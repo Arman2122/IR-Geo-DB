@@ -121,7 +121,7 @@ PARKING = dv.IntervalSet(dv.PARKING_CIDRS)
 
 
 def _mock_transport(table: dict[tuple[str, str, int], dv.DNSResult]):
-    def query(prov: str, qname: str, qtype: int = dv.QTYPE_A) -> dv.DNSResult:
+    def query(prov: str, qname: str, qtype: int = dv.QTYPE_A, **_kw) -> dv.DNSResult:
         return table.get(
             (prov, qname, qtype),
             table.get(("*", qname, qtype), dv.DNSResult(rcode=-1)),
@@ -182,6 +182,18 @@ with dv.HybridDNSResolver() as r_fb:
     eq(r_fb.query("cloudflare", "drop.example", dv.QTYPE_A).rcode, dv.RCODE_NXDOMAIN,
        "UDP mode falls back to DoH on UDP packet timeout (-1)")
 
+# Sustained UDP drops (>= 64 failures > successes) auto-demote mode to "doh"
+with dv.HybridDNSResolver() as r_demote:
+    r_demote.mode = "udp"
+    r_demote.query_udp = _mock_transport({})
+    r_demote.query_doh = _mock_transport({
+        ("*", "ok.example", dv.QTYPE_A): dv.DNSResult(0, ("2.144.0.1",)),
+    })
+    for _ in range(64):
+        r_demote.query("cloudflare", "ok.example", dv.QTYPE_A)
+    eq(r_demote.mode, "doh",
+       "sustained UDP packet loss auto-demotes resolver mode to DoH")
+
 
 # ---------------------------------------------------------- classify_domain
 
@@ -224,6 +236,9 @@ fake_cls = FakeResolver({
     ("*", "emptyzone.com", dv.QTYPE_A): dv.DNSResult(0, ()),
     ("*", "emptyzone.com", dv.QTYPE_AAAA): dv.DNSResult(0, ()),
     ("*", "www.emptyzone.com", dv.QTYPE_A): dv.DNSResult(0, ()),
+    # Primary SERVFAIL rescued by secondary live A record
+    ("cloudflare", "pri-servfail.com", dv.QTYPE_A): dv.DNSResult(dv.RCODE_SERVFAIL),
+    ("google", "pri-servfail.com", dv.QTYPE_A): dv.DNSResult(0, ("2.144.7.7",)),
 })
 
 for domain, expected in (
@@ -238,6 +253,7 @@ for domain, expected in (
     ("v6only.com", "alive_ir"),
     ("wwwonly.com", "alive_ir"),
     ("emptyzone.com", "dead"),
+    ("pri-servfail.com", "alive_ir"),
 ):
     got = dv.classify_domain(
         domain, fake_cls, ir_target=IR_NETS, parking=PARKING, bogons=BOGONS)
