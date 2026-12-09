@@ -25,6 +25,7 @@ from testkit import done, eq, ok  # noqa: E402
 
 import bgp  # noqa: E402
 import build  # noqa: E402
+import domain_verify  # noqa: E402
 import fetch  # noqa: E402
 import release_notes  # noqa: E402
 import sources  # noqa: E402
@@ -89,11 +90,11 @@ VALUES = {
                          "52.94.0.0/21",   # its upper half is AWS
                          "2606:4700::1111/128", "fd00::1/128",
                          "2a01:4f8::1/128"],
-    "ir-domains": ["digikala.com", "dyndns.org", "foo.dyndns.org", "co.com",
-                   "liara.run", "shop.ir", "news.xn--mgba3a4f16a",
-                   "vistablog.ir"],
-    "ir-v2fly": ["aparat.com", "ir", "full:exact.example.com",
-                 "full:dyndns.org"],
+    "ir-corpus": ["digikala.com", "aparat.com", "dyndns.org", "foo.dyndns.org",
+                  "co.com", "liara.run", "shop.ir", "news.xn--mgba3a4f16a",
+                  "vistablog.ir", "full:exact.example.com", "full:dyndns.org"],
+    "ripe-rdns": [],
+    "tranco": [],
     "psl": ["com", "org", "ir", "run", "io", "private:dyndns.org",
             "private:co.com", "private:liara.run", "private:github.io",
             "private:vistablog.ir"],
@@ -343,11 +344,14 @@ eq(a7["providers"]["Derak"]["list_addresses"], 2 ** 24,
 doms, daudit = build.build_domain_sets(h, data_dir=None)
 ok("dyndns.org" not in doms["ir"].suffix and "xn--mgba3a4f16a" in doms["ir"].suffix,
    "ir domain filters")
-ok("aparat.com" in doms["ir"].suffix, "v2fly CATEGORY-IR merged")
+ok("aparat.com" in doms["ir"].suffix, "corpus domains merged")
 ok("allowed.example" not in doms["ads"].suffix, "AdGuard allowlist applied")
 ok("casino.example" in doms["nsfw"].suffix, "gambling merged into nsfw")
-ok("localhost" in doms["private"].suffix and "home.arpa" in doms["private"].suffix,
-   "private domain set ships standard RFC local suffixes")
+ok("localhost" in doms["private"].suffix and "home.arpa" in doms["private"].suffix
+   and "10.in-addr.arpa" in doms["private"].suffix
+   and "d.f.ip6.arpa" in doms["private"].suffix
+   and "router.asus.com" in doms["private"].full,
+   "private domain set ships RFC 6761/8375 + RFC 6303 .arpa reverse-DNS + LAN portals")
 
 d = doms["ir"]
 eq(sorted(d.suffix), ["aparat.com", "digikala.com", "foo.dyndns.org", "ir",
@@ -358,27 +362,58 @@ ok("foo.dyndns.org" in d.suffix,
 ok("liara.run" in d.suffix and "liara.run" in build.IR_PLATFORM_SUFFIXES,
    "an Iranian platform suffix survives the PSL filter")
 eq(sorted(d.full), ["dyndns.org", "exact.example.com"],
-   "full: v2fly values land in full; the PSL filter leaves exact names alone")
+   "full: exact values land in full; the PSL filter leaves exact names alone")
 ok("vistablog.ir" not in d.suffix,
    "a PSL suffix under .ir is covered by the ir rule, not filtered")
 eq(daudit, {"psl_removed": 2, "curated_ir_added": 0, "curated_ir_excluded": 0,
             "allowlist_removed": {"ads": 3, "ads-ir": 1}},
    "domain audit counts")
-eq(d.sources, ["Iran Hosted Domains (MIT)",
-               "v2fly domain-list-community (MIT)"], "ir domain credits")
+eq(d.sources, build.IR_DOMAIN_CREDITS, "ir domain first-party credits")
 
-# Curated overrides + v2fly ads-ir/private buckets
-with tempfile.TemporaryDirectory() as dtmp:
+# First-party data_dir corpus + curated overrides + Dual-DNS verification & discovery
+with tempfile.TemporaryDirectory() as dtmp, tempfile.TemporaryDirectory() as ltmp:
+    with open(os.path.join(dtmp, "ir-domains-corpus.txt"), "w", encoding="utf-8") as fh:
+        fh.write(
+            "digikala.com\n"
+            "dead-nx.com\n"
+            "parked-lander.com\n"
+            "asia.pool.ntp.org\n"
+            "ir.pool.ntp.org\n"
+            "full:0.ir.pool.ntp.org\n"
+        )
     with open(os.path.join(dtmp, "ir-domains-add.txt"), "w", encoding="utf-8") as fh:
         fh.write("# comment\nkhanoumi.com # shop\ndigikala.com\nfoo.ir\n")
     with open(os.path.join(dtmp, "ir-domains-exclude.txt"), "w", encoding="utf-8") as fh:
         fh.write("ntp.org # global NTP (also strips subdomains)\n")
+    with open(os.path.join(dtmp, "ads-ir-domains-add.txt"), "w", encoding="utf-8") as fh:
+        fh.write("adivery.ir\n")
+
+    class _StubResolver:
+        mode = "doh"
+
+        def query(self, _prov: str, qname: str, qtype: int = 1):
+            table = {
+                "digikala.com": domain_verify.DNSResult(0, ("185.143.233.5",)),
+                "dead-nx.com": domain_verify.DNSResult(domain_verify.RCODE_NXDOMAIN),
+                "parked-lander.com": domain_verify.DNSResult(0, ("13.248.169.48",)),
+                "rdns-host.net": domain_verify.DNSResult(0, ("20.0.0.10",)),
+                "tranco-shop.com": domain_verify.DNSResult(0, ("20.0.0.11",)),
+                "bad.example": domain_verify.DNSResult(0, ("20.0.0.12",)),
+            }
+            return table.get(qname, domain_verify.DNSResult(domain_verify.RCODE_NXDOMAIN))
+
     h_cur = harvest(
-        ir_domains=VALUES["ir-domains"] + ["asia.pool.ntp.org", "ir.pool.ntp.org"],
-        ir_v2fly=VALUES["ir-v2fly"] + ["full:0.ir.pool.ntp.org",
-                                       "ads-ir:adivery.ir", "private:10.in-addr.arpa"],
+        ir_corpus=[],
+        ripe_rdns=["20.0.0.0/24 rdns-host.net"],
+        tranco=["tranco-shop.com", "bad.example"],
     )
+    # 1. Offline mode (verify_dns=False): checks curated add/exclude & ads-ir-add
     doms_cur, daudit_cur = build.build_domain_sets(h_cur, data_dir=dtmp)
+    # 2. Online DNS-verified mode (verify_dns=True): prunes dead/parked & promotes rDNS/Tranco
+    doms_ver, daudit_ver = build.build_domain_sets(
+        h_cur, data_dir=dtmp, ips=ips, lkg_dir=ltmp,
+        verify_dns=True, resolver=_StubResolver())
+
 ok("khanoumi.com" in doms_cur["ir"].suffix, "curated add reaches ir")
 ok("asia.pool.ntp.org" not in doms_cur["ir"].suffix
    and "ir.pool.ntp.org" not in doms_cur["ir"].suffix
@@ -387,11 +422,22 @@ ok("asia.pool.ntp.org" not in doms_cur["ir"].suffix
 eq((daudit_cur["curated_ir_added"], daudit_cur["curated_ir_excluded"]), (1, 3),
    "curated audit counts net-new non-.ir additions and all suffix/full exclusions")
 ok("adivery.ir" in doms_cur["ads-ir"].suffix and "adivery.ir" in doms_cur["ads"].suffix,
-   "v2fly ads-ir bucket feeds ads-ir and ads")
+   "curated ads-ir-domains-add.txt feeds ads-ir and ads")
 ok("adivery.ir" not in doms_cur["ir"].suffix and "10.in-addr.arpa" not in doms_cur["ir"].suffix,
-   "non-IR v2fly buckets never leak into ir")
-ok("10.in-addr.arpa" in doms_cur["private"].suffix,
-   "v2fly private bucket feeds private domain set")
+   "ad and private sets never leak into ir")
+ok("dead-nx.com" not in doms_ver["ir"].suffix
+   and "parked-lander.com" not in doms_ver["ir"].suffix,
+   "DNS verification prunes dead NXDOMAIN and parked domains from ir")
+ok("rdns-host.net" in doms_ver["ir"].suffix
+   and "tranco-shop.com" in doms_ver["ir"].suffix
+   and "bad.example" not in doms_ver["ir"].suffix,
+   "DNS discovery promotes RIPE rDNS + Tranco IR hosts and blocks malware domains")
+eq((daudit_ver["domain_health"]["pruned_dead"],
+    daudit_ver["domain_health"]["pruned_parked"],
+    daudit_ver["domain_health"]["discovered_rdns"],
+    daudit_ver["domain_health"]["discovered_tranco"]),
+   (1, 1, 1, 1),
+   "audit.domain_health records pruned and discovered counts")
 
 eq(sorted(doms["ads-ir"].suffix),
    ["ads.persian.example", "persian-ads.example", "tracker.persian.example"],
@@ -401,7 +447,6 @@ eq(sorted(doms["ads"].suffix),
     "tracker.persian.example", "x.github.io"],
    "ads: PersianBlocker + HaGeZi; a public-suffix allow entry is ignored")
 eq(doms["ads"].sources, ["PersianBlocker (AGPL-3.0)",
-                         "v2fly domain-list-community (MIT)",
                          "HaGeZi Multi LIGHT (GPL-3.0)"], "ads credits")
 eq(sorted(doms["nsfw"].suffix), ["casino.example", "porn.example"],
    "nsfw: porn + gambling")
@@ -900,6 +945,16 @@ text = notes(audit={"providers": {"ArvanCloud": {"addresses": 12_345},
 ok("ArvanCloud 12,345" in text and "Sotoon 0" in text,
    "a provider line lists each provider and its addresses")
 ok("ArvanCloud" not in notes(), "no providers audit: no provider line")
+
+dh_text = notes(audit={"domain_health": {
+    "dns_mode": "udp", "active_corpus": 36_500,
+    "pruned_dead": 20_800, "pruned_parked": 950,
+    "discovered_rdns": 120, "discovered_tranco": 45}})
+ok("## Iranian domain provenance" in dh_text
+   and "36,500" in dh_text and "20,800" in dh_text and "+120" in dh_text,
+   "release notes render Iranian domain provenance when domain_health is present")
+ok("Iranian domain provenance" not in notes(),
+   "no domain_health in audit: no Iranian domain provenance section")
 
 # attribution footer
 eq(notes(audit={"bgp": BGP}).rstrip().splitlines()[-1], FOOTER,

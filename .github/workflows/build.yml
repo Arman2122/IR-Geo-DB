@@ -201,6 +201,14 @@ jobs:
                         f"rescued +{bgp.get('rpki_rescued_addresses', 0):,} addrs, "
                         f"blocked {bgp.get('rpki_blocked_foreign_prefixes', 0)} invalid foreign removals, "
                         f"rejected {bgp.get('rpki_rejected_ir_prefixes', 0)} foreign-ROA-invalid IR additions")
+          dh = (s.get("audit") or {}).get("domain_health") or {}
+          if dh.get("dns_mode") not in (None, "offline"):
+              print(f"**Domain DNS health ({dh['dns_mode']}):** "
+                    f"{dh.get('active_corpus', 0):,} active corpus, "
+                    f"-{dh.get('pruned_dead', 0):,} dead NXDOMAIN, "
+                    f"-{dh.get('pruned_parked', 0):,} parked, "
+                    f"+{dh.get('discovered_rdns', 0):,} RIPE rDNS, "
+                    f"+{dh.get('discovered_tranco', 0):,} Tranco")
           PY
             # the release notes' own "Source health" section, up to the next
             # "## " heading; absent when every source was served fresh

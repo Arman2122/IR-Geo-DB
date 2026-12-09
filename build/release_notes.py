@@ -179,6 +179,32 @@ def render(stats: dict, version: str) -> str:
             f"its own ASNs announce (IPv4 addresses): {listed}.")
     add("")
 
+    dhealth = audit.get("domain_health")
+    if isinstance(dhealth, dict):
+        add("## Iranian domain provenance")
+        add("")
+        dns_mode = dhealth.get("dns_mode") or "offline"
+        if dns_mode != "offline":
+            add(f"- Verified via dual-provider DNS (`{cell(dns_mode)}` — "
+                f"Cloudflare + Google consensus): "
+                f"**{fmt(dhealth.get('active_corpus', 0))}** active non-`.ir` "
+                f"corpus domains retained; pruned "
+                f"**{fmt(dhealth.get('pruned_dead', 0))}** dead `NXDOMAIN` and "
+                f"**{fmt(dhealth.get('pruned_parked', 0))}** expired/parked "
+                f"domains.")
+            add(f"- First-party active discovery on dedicated Iranian IP space: "
+                f"**+{fmt(dhealth.get('discovered_rdns', 0))}** from RIPE NCC "
+                f"reverse-DNS delegations and "
+                f"**+{fmt(dhealth.get('discovered_tranco', 0))}** from Tranco "
+                f"Top-1M active-web shards.")
+        else:
+            add(f"- Offline build: **{fmt(dhealth.get('active_corpus', 0))}** "
+                f"non-`.ir` corpus domains preserved without live DNS pruning.")
+        add("- `.ir` and `.ایران` (`xn--mgba3a4f16a`) ship as collapsed ccTLD "
+            "suffix rules covering every domestic subdomain without redundant "
+            "entries.")
+        add("")
+
     health = health_rows(sources)
     if health:
         add("## Source health")

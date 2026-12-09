@@ -538,6 +538,19 @@ def main() -> int:
     check(not leaked_ir_doms,
           f"text/ir-domains.txt excludes global non-Iranian domains and subdomains (found {leaked_ir_doms[:5]})")
 
+    with open(os.path.join(text_dir, "private-domains.txt"), encoding="utf-8") as fh:
+        priv_names = {l.strip() for l in fh
+                      if l.strip() and not l.startswith("#")}
+    check({"localhost", "home.arpa", "10.in-addr.arpa",
+           "168.192.in-addr.arpa", "d.f.ip6.arpa"} <= priv_names
+          and not any(n.endswith((".qq.com", ".cn")) for n in priv_names),
+          "text/private-domains.txt includes RFC 6303 reverse-DNS zones and no foreign vendor bloat")
+
+    dhealth = (stats.get("audit") or {}).get("domain_health")
+    if isinstance(dhealth, dict) and dhealth.get("dns_mode") not in (None, "offline"):
+        check(int(dhealth.get("active_corpus") or 0) > 10_000,
+              f"audit.domain_health: {dhealth.get('active_corpus', 0):,} live verified corpus domains (> 10,000)")
+
     stored_psl = fetch.StateStore(args.lkg_dir).load("psl")
     if stored_psl is None:
         print(f"  skip  PSL re-check: no stored PSL in {args.lkg_dir}")

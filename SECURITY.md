@@ -46,8 +46,8 @@ stops, nothing is published and the previous release stays current.
   next mirror is tried, and then the source's stored copy. Every validated input
   is committed to this repository's `state` branch, and the stored copy stands
   in for a window set per source — 7 to 90 days, by how fast that data goes
-  stale. After that an optional source is dropped, and a required one (the RIPE
-  NCC delegation file, the Iranian domain list) stops the build. A source that
+  stale. After that an optional source is dropped, and the required external
+  source (the RIPE NCC delegation file) stops the build. A source that
   is not served fresh appears in the release notes' "Source health" table and
   in `stats.json`.
 
@@ -64,7 +64,16 @@ stops, nothing is published and the previous release stays current.
   Iranian registry space. If routing would add more than 20 % or remove more
   than 10 % of the registry's addresses, IPv4 or IPv6, the build fails: that is
   a leak or a broken dump, not a change in Iran. Without routing data, `ir` is
-  registry-only.
+   registry-only.
+- **Dual-provider DNS verification & anti-poisoning guards.** Non-`.ir` Iranian
+  domains are verified against Cloudflare and Google Public DNS (`domain_verify.py`).
+  A pre-flight canary checks for transparent UDP/53 hijacking (`10.10.34.x`) and
+  spoofed `.invalid` responses, falling back automatically to encrypted RFC 8484
+  DNS-over-HTTPS. Domains are dropped only on dual-provider `NXDOMAIN`
+  consensus (with a 2-strike grace window for previously live domains and a
+  40 % survival circuit-breaker against resolver outages); domain-parking
+  sinkholes are stripped; and expired domains re-registered on foreign IPs are
+  blocked from re-entering `geosite:ir`.
 - **Known-good and known-bad probes.** The build requires `2.144.0.0/14` (TCI)
   in the Iranian set, `8.8.8.8` and all RFC 1918 / private ranges out of it,
   both Iranian ccTLDs and anchor Iranian domains in `ir`, and global domains

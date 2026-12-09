@@ -4,39 +4,42 @@ Thanks for helping out. There are two useful ways to contribute, and picking
 the right one matters — one of them fixes the problem for everyone using this
 kind of data, and the other only fixes it here.
 
-## 1. Fix it upstream (preferred)
+## 1. Domain & blocklist fixes
 
-Every domain in this repository comes from a source listed in the README. If a
-domain is wrong, the fix belongs upstream, where it also reaches everyone else
-consuming that list. (The IP sets are different: this project derives those
-itself. See section 2.)
+Both Iranian IP sets and Iranian domain sets (`ir`) are maintained directly by
+this project. Third-party ad, malware, phishing, cryptominer, and NSFW
+blocklists come from their respective upstream maintainers — fixing a blocklist
+false positive upstream helps everyone consuming that feed.
 
 | What you found | Where it belongs |
 |---|---|
-| An Iranian site missing from the `ir` domain set | [bootmortis/iran-hosted-domains](https://github.com/bootmortis/iran-hosted-domains/issues) or [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community/issues) (and optionally a verified PR to `data/ir-domains-add.txt` here) |
-| A non-Iranian or blocked domain leaked into `ir` | Upstream, plus a PR to `data/ir-domains-exclude.txt` here |
-| A Persian ad or tracker not blocked | [PersianBlocker/PersianBlocker](https://github.com/PersianBlocker/PersianBlocker/issues), the maintained fork |
+| An Iranian non-`.ir` site missing from the `ir` domain set | Open an issue or PR adding it to `data/ir-domains-add.txt` here (sites hosted on dedicated Iranian IPs in RIPE rDNS or Tranco Top-1M are also discovered automatically) |
+| A non-Iranian or blocked domain in `ir` | Open an issue or PR adding it to `data/ir-domains-exclude.txt` here |
+| A Persian ad or tracker not blocked | [PersianBlocker/PersianBlocker](https://github.com/PersianBlocker/PersianBlocker/issues) (or `data/ads-ir-domains-add.txt` here) |
 | A false positive in the ads list | [PersianBlocker](https://github.com/PersianBlocker/PersianBlocker/issues) or [HaGeZi](https://github.com/hagezi/dns-blocklists/issues) |
 | A wrong malware / phishing entry | [HaGeZi](https://github.com/hagezi/dns-blocklists/issues) (malware), [CERT Polska](https://cert.pl/en/warning-list/) (phishing) |
 | A wrong cryptominers / nsfw entry | [NoCoin](https://github.com/hoshsadiq/adblock-nocoin-list/issues) (cryptominers), [StevenBlack](https://github.com/StevenBlack/hosts/issues) (nsfw) |
-| An IP prefix wrongly attributed to Iran | See below — this one is usually ours |
+| An IP prefix wrongly attributed to Iran | See section 2 below — IP attribution is derived here |
 
-Once upstream merges it, the next daily build picks it up automatically (and
-any duplicate in `data/ir-domains-add.txt` deduplicates cleanly).
+### First-party domain corpus & curated overrides (`data/`)
 
-### Curated domain overrides (`data/`)
+This repository owns and verifies its non-`.ir` domain datasets directly:
 
-When an active Iranian non-`.ir` service is missing from upstream registries
-(or a global domain such as `asia.pool.ntp.org` leaks into them), this
-repository maintains two small, auditable override files:
-
-- `data/ir-domains-add.txt` — DNS-verified live Iranian non-`.ir` services
-- `data/ir-domains-exclude.txt` — global or blocked domains excluded from `ir`
+- `data/ir-domains-corpus.txt` — sorted canonical seed corpus (~57.5k candidate
+  non-`.ir` domains), probed via Dual-Provider DNS / RFC 8484 DoH on every build
+  to prune dead `NXDOMAIN` and parked aftermarket domains automatically
+- `data/ir-domains-add.txt` — hand-curated live Iranian non-`.ir` services
+  (always included regardless of foreign CDN fronting)
+- `data/ir-domains-exclude.txt` — global or blocked domains (and all subdomains
+  beneath them) excluded from `ir`
+- `data/ads-ir-domains-add.txt` — curated Persian ad/tracker domains
+  supplementing PersianBlocker
 
 Every entry must be a clean lowercase ASCII domain (`.ir` and `.ایران` need no
-entry because the TLD rules cover them) with a short inline comment naming the
-service and why it belongs. `build/test_units.py` validates both files on every
-pull request.
+entry because the collapsed ccTLD rules cover them). Curated `*-add.txt` and
+`*-exclude.txt` entries should carry a short inline `#` comment naming the
+service and why it belongs. `build/test_units.py` validates all four files on
+every pull request.
 
 ## 2. IP attribution problems
 
@@ -76,8 +79,10 @@ that breaks takes the daily build down with it.
 `.srs` and `.mrs` outputs. Without them everything else still builds.
 
 `--lkg-dir` (default `.lkg`, git-ignored) keeps the last validated copy of every
-input between runs, as the `state` branch does in CI. Delete it to test a first
-run. `--cache` only saves downloads, for local iteration.
+input plus `ir-domain-ledger.json.gz` between runs, as the `state` branch does
+in CI. Delete it to test a cold start. `--cache` only saves downloads, for local
+iteration, and `--skip-dns-verify` skips live DNS corpus probing when iterating
+offline on emitters.
 
 ### Adding a source
 

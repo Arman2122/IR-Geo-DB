@@ -14,10 +14,12 @@
 ---
 
 Xray, sing-box, Mihomo, MikroTik, WireGuard, AmneziaVPN, dnsmasq, Unbound,
-AdGuard, Surge, nftables — one build, every format, updated every day. Iranian
-IP data is worked out here from the Regional Internet Registries, RIPE NCC
-routing data and RPKI cryptographic origin validation, not taken from a
-geolocation guess or someone else's list.
+AdGuard, Surge, nftables — one build, every format, updated every day. Both
+Iranian IP ranges and Iranian domains are worked out first-party here — IPs
+from the Regional Internet Registries, RIPE NCC routing data and RPKI
+cryptographic origin validation, and domains from our own Dual-DNS/DoH-verified
+corpus plus RIPE reverse-DNS and Tranco active-web discovery — with zero
+dependency on geolocation guesses or third-party routing-rule repositories.
 
 ## Download
 
@@ -191,12 +193,12 @@ Use `ir-dns-reset.rsc` to cleanly replace previous IR-Geo-DB static DNS entries
 /import file-name=ir-dns.rsc
 ```
 
-> **This one is big — check your device first.** `ir-dns.rsc` is ~57,600
-> static DNS entries and roughly 7.1 MB. That is fine on an RB5009, CCR or any
-> device with 512 MB+, but it will exhaust a hAP ax² / hEX / RB750 and can
-> take several minutes to import. On small hardware, skip it and use the IP
-> address-list alone, or use this single rule, which covers the entire `.ir`
-> TLD at no memory cost:
+> **This one is big — check your device first.** `ir-dns.rsc` holds ~36,000
+> live DNS-verified entries (~4.5 MB, after dead `NXDOMAIN` and parked domains
+> are pruned). That is fine on an RB5009, CCR or any device with 512 MB+, but
+> it will exhaust a hAP ax² / hEX / RB750 and can take a couple of minutes to
+> import. On small hardware, skip it and use the IP address-list alone, or use
+> this single rule, which covers the entire `.ir` TLD at no memory cost:
 >
 > ```
 > /ip dns static
@@ -432,20 +434,56 @@ not subtracted, because ParsPack's real edges are on Vultr.
 cloud, CDN and hosting operators. `stats.json` records each provider's ASNs and
 address counts under `audit.providers`.
 
+## How Iranian domains are verified and discovered
+
+Static community domain lists decay rapidly (~35 % dead `NXDOMAIN` and expired
+domain-parking bloat) and stall whenever domestic portals change layout. This
+project maintains its own first-party non-`.ir` domain pipeline
+(`build/domain_verify.py`) without pulling from other routing-rule repositories:
+
+1. **Collapsed Iranian ccTLDs.** `.ir` and `.ایران` (`xn--mgba3a4f16a`) ship as
+   two suffix rules covering every domestic subdomain automatically.
+2. **Dual-provider DNS liveness & anti-parking verification.** Every candidate
+   in `data/ir-domains-corpus.txt` is verified against both **Cloudflare** and
+   **Google Public DNS** (multiplexed UDP/53 on clean runners, falling back
+   automatically to encrypted RFC 8484 DNS-over-HTTPS whenever a pre-flight
+   canary detects UDP blocking, `10.10.34.x` censorship injection, or spoofed
+   `.invalid` answers):
+   - A domain is marked `dead` only when **both** Cloudflare and Google
+     independently confirm `NXDOMAIN` (or zero routable `A`/`AAAA` records on
+     both apex and `www.`). Transient `SERVFAIL` or timeouts never drop a domain.
+   - Previously verified live domains receive a 2-strike grace window across
+     daily builds, and a 40 % survival circuit-breaker aborts pruning if a
+     network anomaly ever occurs.
+   - Domains resolving exclusively to aftermarket domain-parking sinkholes
+     (GoDaddy/Afternic, Sedo, Bodis, Trellian, ParkingCrew) are pruned
+     immediately, and a dead/parked domain cannot re-enter `geosite:ir` unless
+     it resolves back onto dedicated Iranian IP space (blocking foreign
+     aftermarket buyers of expired `.com` names).
+3. **First-party active discovery (RIPE reverse-DNS + Tranco Top-1M).** On
+   every build, operator domains on RIPE NCC's `in-addr.arpa` / `ip6.arpa`
+   delegations overlapping `ir` / `ir-cdn` space and rolling daily shards of
+   the Tranco Top-1M active web are resolved and promoted into `geosite:ir`
+   whenever their public `A`/`AAAA` records reside in dedicated Iranian IP
+   space (`(ir | ir-cdn) - foreign_clouds - private - parking`) and pass all
+   PSL, global-infrastructure, curated-exclusion, and blocklist guards.
+
 ## Sources
 
-Each input comes from the body that creates the data wherever GitHub's servers
-can reach it, and a third-party aggregator is used only where they can't. The
-licence is the upstream's own. Grouped by where each source comes from:
+Every runtime input comes directly from the authority, research body, or
+blocklist maintainer that publishes it — zero third-party routing-rule
+aggregators are fetched at build time. The licence is the upstream's own.
+Grouped by where each source comes from:
 
-**Authority** — the body that creates the data.
+**Authority & research datasets** — the body that creates the data.
 
 | Source | Publisher | License | Provides |
 |---|---|---|---|
 | [RIR delegated statistics](https://www.nro.net/about/rirs/statistics/) | RIPE NCC, APNIC, ARIN, LACNIC, AFRINIC | Registry public data | `ir` IPs: Iranian delegations and ASNs |
 | [RIPE RIS routing table](https://www.ripe.net/analyse/internet-measurements/routing-information-service-ris/) | RIPE NCC | RIPE NCC RIS data (attribution required) | BGP adjustment of `ir`; provider prefixes |
 | [RPKI Validated ROA Payloads](https://console.rpki-client.org/) (mirrored by [Cloudflare](https://rpki.cloudflare.com/)) | OpenBSD rpki-client / RIRs | ISC / RPKI public data | RFC 6811 ROV validation of BGP routes |
-| [RIPE database](https://www.ripe.net/manage-ips-and-asns/db/) | RIPE NCC | RIPE Database (public) | ASNs registered to each provider |
+| [RIPE database](https://www.ripe.net/manage-ips-and-asns/db/) (`aut-num` & `ripe.db.domain.gz`) | RIPE NCC | RIPE Database (public) | ASNs registered to each provider; reverse-DNS Iranian domain discovery |
+| [Tranco Top-1M](https://tranco-list.eu) | Tranco (Le Pochat et al.) | Research / public dataset | rolling active-web Iranian-IP domain discovery |
 | [ArvanCloud](https://www.arvancloud.ir/en/dev/ips), [Sotoon](https://edge.sotoon.ir/ip-list.txt), [ParsPack](https://parspack.com) | each provider | Provider-published | `ir-cdn` |
 | [Derak Cloud](https://derak.cloud), [IranServer](https://www.iranserver.com), [MizbanCloud](https://mizbancloud.com) | each provider | Provider-published | `ir-cdn` |
 | [Public Suffix List](https://publicsuffix.org) | Mozilla | MPL-2.0 | filter only: drops foreign shared-hosting suffixes from `ir` |
@@ -453,7 +491,7 @@ licence is the upstream's own. Grouped by where each source comes from:
 | [Feodo Tracker](https://feodotracker.abuse.ch/blocklist/) | abuse.ch | CC0 | `geoip:malware` |
 | Cloudflare, AWS, Google, Google Cloud, Fastly, G-Core, Oracle Cloud, DigitalOcean | respective owners | Provider-published | exclusion lists |
 
-**Derived by this project** — computed here from the sources above and below.
+**Derived & first-party sets** — computed and verified here.
 
 | Set | Computed from |
 |---|---|
@@ -461,39 +499,32 @@ licence is the upstream's own. Grouped by where each source comes from:
 | `ir-cdn` | each provider's list, plus what its RIPE-registered networks announce |
 | `ir-full` | `ir` and `ir-cdn` |
 | `geoip:malware` | Feodo Tracker and HaGeZi's IP feed, minus private ranges, every foreign-cloud range and `ir-cdn` |
-| `ir` domains | bootmortis, v2fly and curated `data/` overrides, with `.ir` and `.ایران` collapsed and foreign shared-hosting suffixes removed |
-| `private` domains | RFC 6761 / 8375 local suffixes and v2fly `PRIVATE` |
-| `ads` / `ads-ir` | PersianBlocker, v2fly `CATEGORY-ADS-IR` and HaGeZi Light, minus AdGuard's own allowlists |
+| `ir` domains | IR-Geo-DB first-party corpus (`data/ir-domains-corpus.txt`, Dual-DNS/DoH verified & anti-parking pruned) + RIPE reverse-DNS & Tranco Iranian-IP discovery + curated `data/` overrides, with `.ir` and `.ایران` collapsed and foreign shared-hosting suffixes removed |
+| `private` domains | RFC 6761 / 6762 / 8375 special-use local suffixes, RFC 6303 locally-served `.in-addr.arpa` / `.ip6.arpa` reverse-DNS zones, and standard LAN helper domains |
+| `ads` / `ads-ir` | PersianBlocker, curated `data/ads-ir-domains-add.txt` and HaGeZi Light, minus AdGuard's own allowlists |
 
-**Maintainer** — the project that curates the list.
+**Maintainer** — the project that curates the blocklist or dataset.
 
 | Source | Maintainer | License | Provides |
 |---|---|---|---|
+| First-party Iranian domain corpus & overrides (`data/ir-domains-corpus.txt`, `data/ir-domains-add.txt`, `data/ir-domains-exclude.txt`, `data/ads-ir-domains-add.txt`) | IR-Geo-DB (initial corpus seeded from MIT-licensed public registries) | GPL-3.0 (MIT seed attribution) | `ir`, `ads-ir` domains |
 | [PersianBlocker](https://github.com/PersianBlocker/PersianBlocker) (3 domain lists) | PersianBlocker | AGPL-3.0 | `ads-ir`, `ads` |
 | [HaGeZi Multi LIGHT](https://github.com/hagezi/dns-blocklists) | HaGeZi | GPL-3.0 | `ads` |
 | [HaGeZi Threat Intelligence Feeds](https://github.com/hagezi/dns-blocklists#tif) (the mini domain list and the IP list) | HaGeZi | GPL-3.0 | `malware`, `geoip:malware` |
 | [AdGuard DNS filter](https://github.com/AdguardTeam/AdGuardSDNSFilter) exclusions and exceptions | AdGuard | GPL-3.0 | not a blocklist: names it found to break real sites are removed from `ads` |
 | [NoCoin](https://github.com/hoshsadiq/adblock-nocoin-list) | hoshsadiq | MIT | `cryptominers` |
 | [StevenBlack hosts](https://github.com/StevenBlack/hosts) (porn and gambling) | StevenBlack | MIT | `nsfw` |
-| [v2fly domain-list-community](https://github.com/v2fly/domain-list-community) (`CATEGORY-*-IR`, `CATEGORY-ADS-IR`, `PRIVATE`) | v2fly | MIT | `ir`, `ads-ir`, `private` domains |
-| Curated overrides (`data/ir-domains-add.txt`, `data/ir-domains-exclude.txt`) | IR-Geo-DB | GPL-3.0 | verified missing Iranian services; removal of leaked global domains |
 
 PersianBlocker here is the maintained fork (`PersianBlocker/PersianBlocker`),
 which replaced the original repository.
 
-**Aggregator** — republishes someone else's data; used only because the
-authority can't be reached.
+**Cross-checks only** — independent parses of RIR data, used purely to audit
+our IP agreement ratio and never to add addresses.
 
 | Source | Maintainer | License | Provides |
 |---|---|---|---|
-| [Iran Hosted Domains](https://github.com/bootmortis/iran-hosted-domains) | bootmortis | MIT | `ir` domains |
 | [ipverse rir-ip](https://github.com/ipverse/rir-ip) | ipverse | Public domain | cross-check only |
 | [ipdeny](https://www.ipdeny.com) | ipdeny | Free to use | cross-check only |
-
-Iran Hosted Domains is kept because the government registries behind it
-(enamad.ir, ito.gov.ir) time out from GitHub's servers, so they can't be read
-directly. v2fly's Iranian categories and the audited `data/` override files
-supplement it, and the `.ir` and `.ایران` rules need no source at all.
 
 Contains RIPE NCC RIS data © RIPE NCC
 
@@ -513,8 +544,9 @@ Contains RIPE NCC RIS data © RIPE NCC
 - **AdGuard DNS filter, as a blocklist**: it doubled the size of `ads` and blocks
   `doubleclick.net` outright. Only its allowlists are used.
 
-Found a missing Iranian domain or a false positive? Report it upstream (and
-optionally open a PR against `data/`). See [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a missing Iranian domain or a false positive? Open an issue or PR against
+`data/` (or report blocklist false positives upstream). See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Set sizes vary a lot, and small does not mean broken.** `cryptominers` is a
 few hundred entries because its source tracks *currently active* miners rather
@@ -537,13 +569,13 @@ One upstream having a bad day must not reach you as broken data.
 **Mirrors.** Where a source has them, the build tries them in order: cross-RIR
 mirrors for every RIR delegation file (`ftp.ripe.net`, `ftp.lacnic.net`,
 `ftp.apnic.net`); Cloudflare's RPKI JSON mirror for `rpki-client`; HaGeZi on
-GitLab, Codeberg and jsDelivr; jsDelivr for v2fly, PersianBlocker, NoCoin,
-StevenBlack and AdGuard's allowlists; the Public Suffix List's GitHub mirror;
-two mirrors of the Iranian domain list. Requests are conditional, so an
-unchanged file costs a `304`, and every transfer has a hard total-time deadline
-so a degraded slow-trickling server fails over to its mirror instead of hanging
-the build. A URL is tried up to four times on a server error and twice on a
-timeout or refused connection before the next mirror is tried.
+GitLab, Codeberg and jsDelivr; jsDelivr for PersianBlocker, NoCoin, StevenBlack
+and AdGuard's allowlists; and the Public Suffix List's GitHub mirror. Requests
+are conditional, so an unchanged file costs a `304`, and every transfer has a
+hard total-time deadline so a degraded slow-trickling server fails over to its
+mirror instead of hanging the build. A URL is tried up to four times on a
+server error and twice on a timeout or refused connection before the next
+mirror is tried.
 
 **Validation.** A download is believed only after it passes. An HTML page is
 rejected, and so is a file under the source's minimum size or entry count, or
@@ -561,13 +593,14 @@ stored copy, for a window set by how fast the data goes stale:
 | Input | Stored copy is used for up to |
 |---|---|
 | Provider lists, RIPE ASN lookups | 90 days |
-| Iranian domain lists, Public Suffix List, ads and nsfw lists, cloud guard ranges | 30 days |
-| RIR delegations, RIS routing, cross-checks | 14 days |
+| RIPE reverse-DNS database, Public Suffix List, ads and nsfw lists, cloud guard ranges | 30 days |
+| RIR delegations, RIS routing, Tranco Top-1M, cross-checks | 14 days |
 | RPKI VRPs, threat feeds (malware, phishing, cryptominers, threat IPs) | 7 days |
 
 After its window an optional source is dropped and the set is built from what
-remains. The two required sources — RIPE NCC's delegation file and the Iranian
-domain list — stop the build instead, and yesterday's release stays.
+remains. The sole required external source — RIPE NCC's delegation file — stops
+the build instead, and yesterday's release stays (Iranian domains are backed by
+our repository corpus and the persisted DNS verification ledger).
 
 **Day-over-day guard.** The build compares itself with the previous release and
 refuses to publish if `ir` IPv4 addresses fall more than 5 %, `ir` IPv6
@@ -647,27 +680,28 @@ upstream is down. `--cache` only saves downloads, for local iteration. If you
 move `--lkg-dir`, pass the same path to `verify.py`.
 
 ```
-build/geodat.py         Xray .dat protobuf reader/writer
-build/model.py          normalisation — merging, pruning, IDN/punycode, match types, filters
-build/sources.py        source registry (SOURCES, PROVIDERS) and per-feed parsers
-build/fetch.py          mirrors, conditional requests, transfer deadlines, validation, state store
-build/bgp.py            routing adjustment, RFC 6811 RPKI ROV and provider prefixes
-build/emitters.py       one function per output format
-build/build.py          orchestration and set-level guards
+build/geodat.py          Xray .dat protobuf reader/writer
+build/model.py           normalisation — merging, pruning, IDN/punycode, match types, filters
+build/sources.py         source registry (SOURCES, PROVIDERS) and per-feed parsers
+build/fetch.py           mirrors, conditional requests, transfer deadlines, validation, state store
+build/bgp.py             routing adjustment, RFC 6811 RPKI ROV and provider prefixes
+build/domain_verify.py   pure-stdlib Dual-DNS/DoH corpus verifier, anti-parking & IR discovery
+build/emitters.py        one function per output format
+build/build.py           orchestration and set-level guards
 build/release_notes.py   release notes from stats.json
 build/publish_release.py rate-paced, zero-downtime GitHub release publisher
 build/verify.py          post-build acceptance checks and SHA-256 verification
 build/test_*.py          offline tests (testkit.py is their shared helper)
-data/                    curated Iranian domain additions and global-domain exclusions
+data/                    first-party Iranian domain corpus and curated add/exclude overrides
 ```
 
 ## Branches
 
 | Branch | Contents |
 |---|---|
-| `main` | source — the build scripts and workflows |
+| `main` | source — the build scripts, first-party domain corpus, and workflows |
 | `dist` | build output, force-pushed daily, no source history |
-| `state` | the last validated copy of every upstream input, one commit replaced on every run |
+| `state` | the last validated copy of every upstream input plus `ir-domain-ledger.json.gz`, one commit replaced on every run |
 
 ## License
 

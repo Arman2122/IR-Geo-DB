@@ -13,11 +13,13 @@ blocklist parsers that decide whether a line means "block this whole domain".
 from __future__ import annotations
 
 import gzip
+import io
 import ipaddress
 import os
 import re
 import sys
 import tempfile
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -313,27 +315,61 @@ eq(sources.parse_ripe_org_asns(ORG_JSON).values, ["AS202319"], "ripe org: aut-nu
 eq(sources.parse_ripe_org_asns(ORG_JSON.replace(b"AS202319", b"ASxyz")).invalid, 1,
    "ripe org: a malformed aut-num is counted")
 
-DLC = geodat.encode_geosite({"category-ir": [(geodat.ROOT_DOMAIN, "aparat.com"),
-                                             (geodat.FULL, "x.digikala.com"),
-                                             (geodat.PLAIN, "kw")],
-                             "google": [(geodat.ROOT_DOMAIN, "google.com")]})
-eq(sources.parse_v2fly_dlc(DLC).values, ["aparat.com", "full:x.digikala.com"],
-   "dlc: CATEGORY-IR domain + full only")
-DLC_ALL = geodat.encode_geosite({
-    "category-ir": [(geodat.ROOT_DOMAIN, "aparat.com")],
-    "category-bank-ir": [(geodat.ROOT_DOMAIN, "aparat.com"),
-                         (geodat.ROOT_DOMAIN, "bank.example")],
-    "category-ads-ir": [(geodat.ROOT_DOMAIN, "adivery.ir")],
-    "private": [(geodat.ROOT_DOMAIN, "10.in-addr.arpa"),
-                (geodat.FULL, "router.local")],
-})
-eq(sources.parse_v2fly_dlc(DLC_ALL).values,
-   ["aparat.com", "bank.example", "ads-ir:adivery.ir",
-    "private:10.in-addr.arpa", "private:full:router.local"],
-   "dlc: merges CATEGORY-*-IR (deduped) and tags ads-ir and private buckets")
-eq(sources.parse_v2fly_dlc(geodat.encode_geosite(
-    {"category-ir": [(geodat.ROOT_DOMAIN, "ads-*.x.ir"), (geodat.REGEX, r"^x$")]})).invalid,
-   1, "dlc: a rejected name is counted, a regexp entry is not")
+RDNS_SAMPLE = b"""\
+% RIPE DB split domain dump
+domain:         233.143.185.in-addr.arpa
+nserver:        ns1.arvancloud.com
+nserver:        ns2.arvancloud.com 185.143.232.1
+nserver:        ns1.nic.ir
+nserver:        ns1.hetzner.de
+
+domain:         0.9.7.0.1.0.0.2.ip6.arpa
+nserver:        dns1.ipm-iran.org.
+
+domain:         0-31.100.200.193.in-addr.arpa
+nserver:        ns1.skipped-rfc2317.net
+
+domain:         8.9.e164.arpa
+nserver:        ns1.enum-skip.org
+
+domain:         not-an-arpa-zone.com
+nserver:        ns1.bad.com
+
+domain:         144.2.in-addr.arpa
+nserver:
+nserver:        ads-*.bad.com
+nserver:        tci-operator.net
+"""
+rdns_res = sources.parse_ripe_rdns(gzip.compress(RDNS_SAMPLE))
+eq(rdns_res.values,
+   ["185.143.233.0/24 arvancloud.com",
+    "2001:790::/32 ipm-iran.org",
+    "2.144.0.0/16 tci-operator.net"],
+   "ripe_rdns: IPv4/IPv6 .arpa -> CIDR + stripped NS parent, skips .ir/ccTLDs/e164/RFC2317")
+eq(rdns_res.invalid, 3,
+   "ripe_rdns: non-.arpa domain, empty nserver and invalid hostname counted")
+try:
+    sources.parse_ripe_rdns(gzip.compress(RDNS_SAMPLE)[:-10])
+    rdns_trunc = False
+except EOFError:
+    rdns_trunc = True
+ok(rdns_trunc, "ripe_rdns: truncated .gz raises EOFError")
+
+tranco_buf = io.BytesIO()
+with zipfile.ZipFile(tranco_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+    zf.writestr("top-1m.csv", (
+        "1,google.com\n"
+        "2,digikala.com\n"
+        "3,yandex.ru\n"
+        "4,shaparak.ir\n"
+        "5,bale.ai\n"
+        "bad-rank,foo.com\n"
+        "6,ads-*.bad.com\n"
+    ))
+tr_res = sources.parse_tranco_zip(tranco_buf.getvalue())
+eq(tr_res.values, ["google.com", "digikala.com", "bale.ai"],
+   "tranco_zip: rank-ordered non-.ir gTLDs + quasi-gTLDs (.ai), skips .ir and foreign ccTLDs")
+eq(tr_res.invalid, 2, "tranco_zip: bad rank and malformed domain counted")
 
 PSL = (b"// ===BEGIN ICANN DOMAINS===\nir\nco.ir\n// ===END ICANN DOMAINS===\n"
        b"// ===BEGIN PRIVATE DOMAINS===\ndyndns.org\n*.compute.example\n"
@@ -353,8 +389,9 @@ eq(sorted(sources.parse_adguard_allow(
     b"! c\n||a.example.com^\n@@||b.example.org^|\n@@||x.com^$important\n/re/\n").values),
    ["a.example.com", "b.example.org"], "adguard allow: plain rules only")
 
-ok("html_cidr" not in sources.PARSERS, "the unused html_cidr parser is gone")
-for name in ("ris", "ripe_org_asns", "v2fly_dlc", "psl", "adguard_allow"):
+ok("html_cidr" not in sources.PARSERS and "v2fly_dlc" not in sources.PARSERS,
+   "unused legacy parsers (html_cidr, v2fly_dlc) are gone")
+for name in ("ris", "ripe_org_asns", "ripe_rdns", "tranco_zip", "psl", "adguard_allow"):
     ok(name in sources.PARSERS, f"parser '{name}' is registered")
 ok(all(s.parser in sources.PARSERS for s in sources.SOURCES),
    "every registered source names a parser that exists")
@@ -369,8 +406,8 @@ ok(all(u.startswith("https://") for s in sources.SOURCES for u in (s.url, *s.mir
    "https only")
 ok(all(s.license and s.homepage for s in sources.SOURCES),
    "license + homepage on every source")
-eq({s.key for s in sources.SOURCES if not s.optional}, {"rir-ripencc", "ir-domains"},
-   "only two required")
+eq({s.key for s in sources.SOURCES if not s.optional}, {"rir-ripencc"},
+   "only rir-ripencc is required externally (Iranian domains use first-party corpus)")
 ok(all(f"ripe-org-{o.lower()}" in keys for p in sources.PROVIDERS.values() for o in p["orgs"]),
    "org sources exist")
 ok(all(k in keys for p in sources.PROVIDERS.values() for k in p["lists"]),
@@ -378,8 +415,9 @@ ok(all(k in keys for p in sources.PROVIDERS.values() for k in p["lists"]),
 ok(sources.BY_KEY["threat-ip-hagezi"].max_stale_days == 7
    and sources.BY_KEY["arvancloud"].max_stale_days == 90, "stale windows")
 ok(not any(k in keys for k in ("ads-adguard", "malware-urlhaus", "phishing-db",
-                               "threat-ip-phishing", "ads-persian")),
-   "removed sources gone")
+                               "threat-ip-phishing", "ads-persian",
+                               "ir-domains", "ir-v2fly")),
+   "removed third-party aggregator sources gone")
 
 eq(sources.PROVIDERS, {
     "ArvanCloud": {"orgs": ["ORG-NAAP1-RIPE", "ORG-NAAC1-RIPE", "ORG-AGTL2-RIPE"],
@@ -432,13 +470,17 @@ ok(all(bool(sources.BY_KEY[f"rir-{r}"].mirrors)
        for r in ("ripencc", "apnic", "arin", "lacnic", "afrinic")),
    "every RIR delegated-stats source has cross-RIR mirrors")
 ok(bool(sources.BY_KEY["rpki-vrps"].mirrors), "rpki-vrps has Cloudflare mirror")
-ok(bool(sources.BY_KEY["ir-v2fly"].mirrors), "ir-v2fly has jsDelivr mirror")
+eq((sources.BY_KEY["ripe-rdns"].url, sources.BY_KEY["tranco"].url),
+   ("https://ftp.ripe.net/ripe/dbase/split/ripe.db.domain.gz",
+    "https://tranco-list.eu/top-1m.csv.zip"),
+   "first-party domain discovery authority/research URLs")
 
 # stale window per kind of data
 STALE = (("rir-", 14), ("ris-", 14), ("rpki-", 7), ("xc-", 14), ("cloud-", 30),
-         ("ripe-org-", 90), ("threat-ip-", 7), ("malware-", 7),
+         ("ripe-org-", 90), ("ripe-rdns", 30), ("tranco", 14),
+         ("threat-ip-", 7), ("malware-", 7),
          ("phishing-", 7), ("crypto-", 7), ("ads-", 30), ("nsfw-", 30),
-         ("allow-", 30), ("ir-", 30), ("psl", 30),
+         ("allow-", 30), ("psl", 30),
          ("arvancloud", 90), ("sotoon", 90), ("parspack", 90), ("derak-", 90),
          ("iranserver", 90), ("mizbancloud", 90))
 got = {s.key: s.max_stale_days for s in sources.SOURCES}
@@ -477,10 +519,6 @@ for s in sources.SOURCES:
            f"{s.key}: has the jsDelivr mirror of its GitHub-raw URL")
 ok(all(len(set((s.url, *s.mirrors))) == 1 + len(s.mirrors) for s in sources.SOURCES),
    "no URL repeated within a source")
-eq(sources.BY_KEY["ir-domains"].mirrors,
-   ("https://raw.githubusercontent.com/bootmortis/iran-hosted-domains/release/domains.txt",
-    "https://cdn.jsdelivr.net/gh/bootmortis/iran-hosted-domains@release/domains.txt"),
-   "ir-domains: the release-branch and jsDelivr mirrors")
 eq(sources.BY_KEY["psl"].mirrors,
    ("https://raw.githubusercontent.com/publicsuffix/list/main/public_suffix_list.dat",),
    "psl: the GitHub mirror")
@@ -526,13 +564,15 @@ ok(all(s.license in ("Provider-published", "All rights reserved")
                     "iranserver", "mizbancloud")),
    "cloud and Iranian provider lists: Provider-published or All rights reserved")
 eq({k: sources.BY_KEY[k].parser for k in ("ads-persian-hosts", "ads-persian-ads",
-                                         "ads-persian-trackers", "ir-v2fly", "psl",
+                                         "ads-persian-trackers", "ripe-rdns",
+                                         "tranco", "psl",
                                          "allow-adguard-exclusions",
                                          "allow-adguard-exceptions",
                                          "nsfw-stevenblack-gambling",
                                          "threat-ip-hagezi", "iranserver")},
    {"ads-persian-hosts": "domains", "ads-persian-ads": "domains",
-    "ads-persian-trackers": "domains", "ir-v2fly": "v2fly_dlc", "psl": "psl",
+    "ads-persian-trackers": "domains", "ripe-rdns": "ripe_rdns",
+    "tranco": "tranco_zip", "psl": "psl",
     "allow-adguard-exclusions": "adguard_allow",
     "allow-adguard-exceptions": "adguard_allow",
     "nsfw-stevenblack-gambling": "hosts", "threat-ip-hagezi": "cidr",
@@ -747,11 +787,13 @@ with tempfile.TemporaryDirectory() as tmp:
                            {"hostname": "sub.example", "ip": ""}],
            "amnezia domain JSON emits sorted [{hostname, ip}] array")
 
-# Curated data/ files hygiene check (runs on every PR)
+# First-party data/ files hygiene check (runs on every PR)
 data_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
-for fn in ("ir-domains-add.txt", "ir-domains-exclude.txt"):
+data_sets: dict[str, set[str]] = {}
+for fn in ("ir-domains-corpus.txt", "ir-domains-add.txt",
+           "ir-domains-exclude.txt", "ads-ir-domains-add.txt"):
     fp = os.path.join(data_dir, fn)
-    ok(os.path.isfile(fp), f"curated file data/{fn} exists")
+    ok(os.path.isfile(fp), f"first-party file data/{fn} exists")
     raw_names = []
     with open(fp, encoding="utf-8-sig") as fh:
         for ln in fh:
@@ -762,15 +804,21 @@ for fn in ("ir-domains-add.txt", "ir-domains-exclude.txt"):
     ok(all(c is not None and c == n for c, n in zip(cleaned, raw_names)),
        f"data/{fn}: every entry is already a clean lowercase ASCII domain")
     eq(len(raw_names), len(set(raw_names)), f"data/{fn}: no duplicate entries")
-    if fn == "ir-domains-add.txt":
+    if fn in ("ir-domains-corpus.txt", "ir-domains-add.txt"):
         ok(not any(n == "ir" or n.endswith(".ir") or n == "xn--mgba3a4f16a"
                    or n.endswith(".xn--mgba3a4f16a") for n in raw_names),
-           "data/ir-domains-add.txt: no redundant .ir/.ایران entries")
-with open(os.path.join(data_dir, "ir-domains-add.txt"), encoding="utf-8") as fh:
-    add_set = {l.split("#", 1)[0].strip() for l in fh if l.split("#", 1)[0].strip()}
-with open(os.path.join(data_dir, "ir-domains-exclude.txt"), encoding="utf-8") as fh:
-    exc_set = {l.split("#", 1)[0].strip() for l in fh if l.split("#", 1)[0].strip()}
-eq(add_set & exc_set, set(), "data/: ir-domains-add and ir-domains-exclude are disjoint")
+           f"data/{fn}: no redundant .ir/.ایران entries")
+    if fn == "ir-domains-corpus.txt":
+        ok(len(raw_names) > 50_000, f"data/{fn}: holds >50k seed domains ({len(raw_names)})")
+        eq(raw_names, sorted(raw_names), f"data/{fn}: kept in sorted canonical order")
+    data_sets[fn] = set(raw_names)
+
+eq(data_sets["ir-domains-add.txt"] & data_sets["ir-domains-exclude.txt"], set(),
+   "data/: ir-domains-add and ir-domains-exclude are disjoint")
+eq(data_sets["ir-domains-corpus.txt"] & data_sets["ir-domains-add.txt"], set(),
+   "data/: ir-domains-corpus and ir-domains-add are disjoint")
+eq(data_sets["ir-domains-corpus.txt"] & data_sets["ir-domains-exclude.txt"], set(),
+   "data/: ir-domains-corpus and ir-domains-exclude are disjoint")
 
 
 print(f"{passed}/{passed + failed} unit checks passed")

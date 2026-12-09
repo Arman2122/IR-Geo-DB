@@ -1,0 +1,6 @@
+# Curated Persian advertising / tracking domains supplementing PersianBlocker.
+#
+# Verified: 2026-12-10
+
+adivery.com             # Adivery mobile ad network
+adivery.ir              # Adivery mobile ad network

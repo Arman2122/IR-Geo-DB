@@ -18,10 +18,12 @@ import time
 import zipfile
 from bisect import bisect_right
 from datetime import datetime, timezone
+from typing import Iterable
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bgp  # noqa: E402
+import domain_verify  # noqa: E402
 import emitters  # noqa: E402
 import fetch  # noqa: E402
 import geodat  # noqa: E402
@@ -44,12 +46,51 @@ PRIVATE_RANGES = [
     "ff00::/8",
 ]
 
-# Baseline local/private DNS suffixes (RFC 6761 / 8375 / 6762), merged with
-# v2fly's PRIVATE category (which adds RFC 1918 reverse-DNS .arpa zones).
+# Baseline local/private DNS suffixes (RFC 6761 / 6762 / 8375), complemented
+# by _rfc_private_domains() with RFC 6303 locally-served .arpa reverse-DNS
+# zones and standard vendor local-router portals.
 PRIVATE_DOMAINS = (
     "localhost", "local", "lan", "home.arpa", "internal",
     "localdomain", "intranet", "corp", "home", "private",
+    "invalid", "test", "example",
 )
+
+
+def _rfc_private_domains() -> tuple[list[str], list[str]]:
+    """First-party RFC 6761/8375 + RFC 6303 reverse-DNS + LAN portal domains."""
+    suffix = list(PRIVATE_DOMAINS) + [
+        # RFC 6303 locally-served IPv4 reverse-DNS zones (+ RFC 6598 CGNAT)
+        "0.in-addr.arpa",
+        "10.in-addr.arpa",
+        "127.in-addr.arpa",
+        "254.169.in-addr.arpa",
+        "168.192.in-addr.arpa",
+        *[f"{i}.172.in-addr.arpa" for i in range(16, 32)],
+        *[f"{i}.100.in-addr.arpa" for i in range(64, 128)],
+        "2.0.192.in-addr.arpa",
+        "100.51.198.in-addr.arpa",
+        "113.0.203.in-addr.arpa",
+        "255.255.255.255.in-addr.arpa",
+        # RFC 6303 locally-served IPv6 reverse-DNS zones
+        "0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa",
+        "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa",
+        "c.f.ip6.arpa",
+        "d.f.ip6.arpa",
+        "8.e.f.ip6.arpa",
+        "9.e.f.ip6.arpa",
+        "a.e.f.ip6.arpa",
+        "b.e.f.ip6.arpa",
+        "8.b.d.0.1.0.0.2.ip6.arpa",
+        # Standard LAN / mesh local helper domains
+        "plex.direct",
+        "ts.net",
+        "asusrouter.com",
+        "routerlogin.com",
+        "routerlogin.net",
+        "tplinkwifi.net",
+    ]
+    full = ["router.asus.com"]
+    return suffix, full
 
 IP_ROLES = {
     "ir": ("Iran — IP ranges delegated to Iranian organisations", "direct"),
@@ -100,6 +141,11 @@ RIR_CREDIT = ("RIR delegated statistics (RIPE NCC, APNIC, ARIN, LACNIC, "
               "AFRINIC)")
 RIS_CREDIT = "RIPE NCC RIS routing data"
 RPKI_CREDIT = "RPKI VRPs (rpki-client)"
+IR_DOMAIN_CREDITS = [
+    "IR-Geo-DB verified Iranian domain corpus",
+    "RIPE NCC reverse-DNS delegations",
+    "Tranco active-web Iranian-IP discovery",
+]
 
 # The last published release's stats.json, what the day-over-day guard
 # compares a build against. GitHub redirects it to the asset.
@@ -434,7 +480,11 @@ def build_ip_sets(h: fetch.Harvest, strict_exclude: bool) -> tuple[dict, dict]:
 
 
 def load_curated_domains(path: str) -> list[str]:
-    """Read a curated domain file (one domain per line, `#` comments allowed)."""
+    """Read a curated domain file (one domain per line, `#` comments allowed).
+
+    Entries prefixed with `full:` are preserved as `full:<cleaned>` exact-match
+    tokens; all other valid lines become suffix domain names.
+    """
     if not path or not os.path.isfile(path):
         return []
     out = []
@@ -443,17 +493,19 @@ def load_curated_domains(path: str) -> list[str]:
             line = line.split("#", 1)[0].strip()
             if not line:
                 continue
-            cleaned = clean_domain(line)
+            is_full = line.lower().startswith("full:")
+            body = line[5:] if is_full else line
+            cleaned = clean_domain(body)
             if cleaned:
-                out.append(cleaned)
+                out.append(f"full:{cleaned}" if is_full else cleaned)
     return out
 
 
-def _ir_domains(h: fetch.Harvest, psl_rules: list[str],
+def _ir_domains(corpus_entries: Iterable[str], psl_rules: list[str],
                 curated_add: list[str] = (),
                 curated_exclude: set[str] = frozenset()
                 ) -> tuple[DomainSet, int | None, int, int]:
-    """`ir`: bootmortis ∪ v2fly IR categories ∪ curated_add − curated_exclude.
+    """`ir`: verified corpus + discovered domains ∪ curated_add − curated_exclude.
 
     The PSL filter runs after the ccTLD collapse, so a name under .ir is not
     counted (the `ir` rule covers it either way), and before pruning, which
@@ -463,17 +515,9 @@ def _ir_domains(h: fetch.Harvest, psl_rules: list[str],
     names are left alone by the PSL filter; curated_exclude removes both.
     """
     title = DOMAIN_ROLES["ir"][0]
-    credits = ["Iran Hosted Domains (MIT)", "v2fly domain-list-community (MIT)"]
+    credits = list(IR_DOMAIN_CREDITS)
     suffix, full = [], []
-    for value in h.get("ir-domains"):
-        if value.startswith("full:"):
-            full.append(value[len("full:"):])
-        else:
-            suffix.append(value)
-    for value in h.get("ir-v2fly"):
-        # ads-ir: and private: buckets from dlc.dat belong to other sets
-        if value.startswith(("ads-ir:", "private:")):
-            continue
+    for value in corpus_entries:
         if value.startswith("full:"):
             full.append(value[len("full:"):])
         else:
@@ -482,12 +526,22 @@ def _ir_domains(h: fetch.Harvest, psl_rules: list[str],
     raw_upstream = make_domainset("ir", title, suffix=suffix, full=full,
                                   sources=credits, collapse_tld=IR_TLDS,
                                   prune=False)
-    curated_new = [d for d in curated_add
-                   if d not in raw_upstream.suffix
-                   and not any(d.endswith("." + t) or d == t for t in IR_TLDS)]
+    add_suffix, add_full = [], []
+    for item in curated_add:
+        if item.startswith("full:"):
+            d = item[len("full:"):]
+            if (d not in raw_upstream.full and d not in raw_upstream.suffix
+                    and not any(d.endswith("." + t) or d == t for t in IR_TLDS)):
+                add_full.append(d)
+        else:
+            if (item not in raw_upstream.suffix
+                    and not any(item.endswith("." + t) or item == t for t in IR_TLDS)):
+                add_suffix.append(item)
+    curated_new_count = len(add_suffix) + len(add_full)
     raw = make_domainset("ir", title,
-                         suffix=list(raw_upstream.suffix) + curated_new,
-                         full=raw_upstream.full, sources=credits,
+                         suffix=list(raw_upstream.suffix) + add_suffix,
+                         full=list(raw_upstream.full) + add_full,
+                         sources=credits,
                          collapse_tld=IR_TLDS, prune=False)
     raw.malformed = raw_upstream.malformed
 
@@ -507,41 +561,41 @@ def _ir_domains(h: fetch.Harvest, psl_rules: list[str],
     ds = make_domainset("ir", title, suffix=kept, full=raw.full,
                         sources=credits, collapse_tld=IR_TLDS)
     ds.malformed = raw.malformed
-    return ds, removed, len(curated_new), excluded_count
+    return ds, removed, curated_new_count, excluded_count
 
 
-def build_domain_sets(h: fetch.Harvest,
-                      data_dir: str | None = DATA_DIR
-                      ) -> tuple[dict[str, DomainSet], dict]:
-    out: dict[str, DomainSet] = {}
+def build_domain_sets(
+    h: fetch.Harvest,
+    data_dir: str | None = DATA_DIR,
+    *,
+    ips: dict[str, IPSet] | None = None,
+    lkg_dir: str | None = None,
+    verify_dns: bool = False,
+    resolver=None,
+) -> tuple[dict[str, DomainSet], dict]:
+    built: dict[str, DomainSet] = {}
     psl_rules = h.get("psl")
 
+    corpus_raw = (load_curated_domains(os.path.join(data_dir, "ir-domains-corpus.txt"))
+                  if data_dir else []) + list(h.get("ir-corpus"))
     curated_add = (load_curated_domains(os.path.join(data_dir, "ir-domains-add.txt"))
                    if data_dir else [])
-    curated_exclude = (set(load_curated_domains(os.path.join(data_dir, "ir-domains-exclude.txt")))
-                       if data_dir else set())
+    curated_exclude = {
+        d[5:] if d.startswith("full:") else d
+        for d in (load_curated_domains(os.path.join(data_dir, "ir-domains-exclude.txt"))
+                  if data_dir else [])
+    }
+    ads_ir_add = [
+        d[5:] if d.startswith("full:") else d
+        for d in (load_curated_domains(os.path.join(data_dir, "ads-ir-domains-add.txt"))
+                  if data_dir else [])
+    ]
 
-    out["ir"], psl_removed, curated_added, curated_excluded = _ir_domains(
-        h, psl_rules, curated_add=curated_add, curated_exclude=curated_exclude)
-
-    # Split non-IR buckets extracted from v2fly dlc.dat at zero extra cost
-    v2_ads_ir, v2_priv_suffix, v2_priv_full = [], [], []
-    for value in h.get("ir-v2fly"):
-        if value.startswith("ads-ir:"):
-            v = value[len("ads-ir:"):]
-            v2_ads_ir.append(v[len("full:"):] if v.startswith("full:") else v)
-        elif value.startswith("private:"):
-            v = value[len("private:"):]
-            if v.startswith("full:"):
-                v2_priv_full.append(v[len("full:"):])
-            else:
-                v2_priv_suffix.append(v)
-
-    out["private"] = make_domainset(
+    priv_suffix, priv_full = _rfc_private_domains()
+    built["private"] = make_domainset(
         "private", DOMAIN_ROLES["private"][0],
-        suffix=list(PRIVATE_DOMAINS) + v2_priv_suffix,
-        full=v2_priv_full,
-        sources=["RFC 6761 / 8375", "v2fly domain-list-community (MIT)"])
+        suffix=priv_suffix, full=priv_full,
+        sources=["RFC 6761 / 6762 / 8375 / 6303"])
 
     # AdGuard's own allowlists: names it found to break real sites when
     # blocked. An entry that is a single label or a public suffix is
@@ -550,23 +604,103 @@ def build_domain_sets(h: fetch.Harvest,
              set(h.get("allow-adguard-exceptions")))
     suffixes = public_suffixes(psl_rules)
     persian = (h.get("ads-persian-hosts") + h.get("ads-persian-ads") +
-               h.get("ads-persian-trackers") + v2_ads_ir)
+               h.get("ads-persian-trackers") + ads_ir_add)
     allow_removed = {}
     for slug, names, credits in (
-            ("ads-ir", persian,
-             ["PersianBlocker (AGPL-3.0)", "v2fly domain-list-community (MIT)"]),
+            ("ads-ir", persian, ["PersianBlocker (AGPL-3.0)"]),
             ("ads", persian + h.get("ads-hagezi"),
-             ["PersianBlocker (AGPL-3.0)", "v2fly domain-list-community (MIT)",
-              "HaGeZi Multi LIGHT (GPL-3.0)"])):
+             ["PersianBlocker (AGPL-3.0)", "HaGeZi Multi LIGHT (GPL-3.0)"])):
         kept, allow_removed[slug] = subtract_allowlist(set(names), allow,
                                                        suffixes)
-        out[slug] = make_domainset(slug, DOMAIN_ROLES[slug][0], suffix=kept,
-                                   sources=credits)
-    daudit = {"psl_removed": psl_removed,
-              "curated_ir_added": curated_added,
-              "curated_ir_excluded": curated_excluded,
-              "allowlist_removed": {"ads": allow_removed["ads"],
-                                    "ads-ir": allow_removed["ads-ir"]}}
+        built[slug] = make_domainset(slug, DOMAIN_ROLES[slug][0], suffix=kept,
+                                     sources=credits)
+
+    built["malware"] = make_domainset(
+        "malware", DOMAIN_ROLES["malware"][0],
+        suffix=h.get("malware-hagezi-tif"),
+        sources=["HaGeZi Threat Intelligence Feeds mini (GPL-3.0)"])
+
+    built["phishing"] = make_domainset(
+        "phishing", DOMAIN_ROLES["phishing"][0], suffix=h.get("phishing-certpl"),
+        sources=["CERT Polska warning list"])
+
+    built["cryptominers"] = make_domainset(
+        "cryptominers", DOMAIN_ROLES["cryptominers"][0],
+        suffix=h.get("crypto-nocoin"), sources=["NoCoin adblock list (MIT)"])
+
+    built["nsfw"] = make_domainset(
+        "nsfw", DOMAIN_ROLES["nsfw"][0],
+        suffix=h.get("nsfw-stevenblack") + h.get("nsfw-stevenblack-gambling"),
+        sources=["StevenBlack unified hosts (MIT)"])
+
+    combined_suffix, combined_full, combined_sources = [], [], []
+    for key in ("ads", "malware", "phishing", "cryptominers"):
+        combined_suffix += list(built[key].suffix)
+        combined_full += list(built[key].full)
+        combined_sources += built[key].sources
+    built["block-all"] = make_domainset(
+        "block-all", DOMAIN_ROLES["block-all"][0],
+        suffix=combined_suffix, full=combined_full,
+        sources=sorted(set(combined_sources)))
+
+    # First-party Iranian domain verification & active discovery: runs after
+    # blocklists are assembled so ad/malware/phishing/nsfw domains are excluded
+    # from auto-discovery promotion.
+    domain_health: dict | None = None
+    if verify_dns:
+        private_nets = [ipaddress.ip_network(p) for p in PRIVATE_RANGES]
+        cloud_v4, cloud_v6, _ = parse_networks(h.any_of("cloud-"))
+        cloud_nets = cloud_v4 + cloud_v6
+        if ips and "ir-full" in ips:
+            ir_and_cdn_nets = ips["ir-full"].all_networks()
+            ir_target_nets, _ = _subtract(ir_and_cdn_nets, cloud_nets + private_nets)
+        else:
+            ir_and_cdn_nets, ir_target_nets = [], []
+
+        full_only = {
+            d[5:] for d in corpus_raw if d.startswith("full:")
+        } - {
+            d for d in corpus_raw if not d.startswith("full:")
+        }
+        plain_corpus = [d[5:] if d.startswith("full:") else d for d in corpus_raw]
+        forbidden = (set(curated_exclude)
+                     | built["block-all"].suffix
+                     | built["nsfw"].suffix)
+        verified_plain, domain_health = domain_verify.verify_and_discover(
+            corpus=plain_corpus,
+            ir_target_nets=ir_target_nets,
+            ir_and_cdn_nets=ir_and_cdn_nets,
+            private_nets=private_nets,
+            rdns_pairs=h.get("ripe-rdns"),
+            tranco_candidates=h.get("tranco"),
+            forbidden_suffixes=forbidden,
+            ir_tlds=IR_TLDS,
+            lkg_dir=lkg_dir,
+            resolver=resolver,
+            log=log,
+        )
+        active_entries = [
+            f"full:{d}" if d in full_only else d for d in sorted(verified_plain)
+        ]
+    else:
+        active_entries = corpus_raw
+
+    built["ir"], psl_removed, curated_added, curated_excluded = _ir_domains(
+        active_entries, psl_rules, curated_add=curated_add,
+        curated_exclude=curated_exclude)
+
+    daudit: dict = {
+        "psl_removed": psl_removed,
+        "curated_ir_added": curated_added,
+        "curated_ir_excluded": curated_excluded,
+        "allowlist_removed": {
+            "ads": allow_removed["ads"],
+            "ads-ir": allow_removed["ads-ir"],
+        },
+    }
+    if domain_health is not None:
+        daudit["domain_health"] = domain_health
+
     if psl_removed is not None:
         log(f"  PSL filter: {psl_removed} shared-hosting suffixes removed "
             f"from ir")
@@ -576,34 +710,9 @@ def build_domain_sets(h: fetch.Harvest,
     log(f"  AdGuard allowlist: {allow_removed['ads']} names removed from ads, "
         f"{allow_removed['ads-ir']} from ads-ir")
 
-    out["malware"] = make_domainset(
-        "malware", DOMAIN_ROLES["malware"][0],
-        suffix=h.get("malware-hagezi-tif"),
-        sources=["HaGeZi Threat Intelligence Feeds mini (GPL-3.0)"])
-
-    out["phishing"] = make_domainset(
-        "phishing", DOMAIN_ROLES["phishing"][0], suffix=h.get("phishing-certpl"),
-        sources=["CERT Polska warning list"])
-
-    out["cryptominers"] = make_domainset(
-        "cryptominers", DOMAIN_ROLES["cryptominers"][0],
-        suffix=h.get("crypto-nocoin"), sources=["NoCoin adblock list (MIT)"])
-
-    out["nsfw"] = make_domainset(
-        "nsfw", DOMAIN_ROLES["nsfw"][0],
-        suffix=h.get("nsfw-stevenblack") + h.get("nsfw-stevenblack-gambling"),
-        sources=["StevenBlack unified hosts (MIT)"])
-
-    combined_suffix, combined_full, combined_sources = [], [], []
-    for key in ("ads", "malware", "phishing", "cryptominers"):
-        combined_suffix += list(out[key].suffix)
-        combined_full += list(out[key].full)
-        combined_sources += out[key].sources
-    out["block-all"] = make_domainset(
-        "block-all", DOMAIN_ROLES["block-all"][0],
-        suffix=combined_suffix, full=combined_full,
-        sources=sorted(set(combined_sources)))
-
+    ordered_keys = ("ir", "private", "ads-ir", "ads", "malware", "phishing",
+                    "cryptominers", "nsfw", "block-all")
+    out = {k: built[k] for k in ordered_keys}
     for slug, ds in out.items():
         log(f"  {slug:<14} suffix={len(ds.suffix):<7} full={len(ds.full):<5} "
             f"keyword={len(ds.keyword):<4} regex={len(ds.regex):<4} "
@@ -1217,6 +1326,9 @@ def main() -> None:
     ap.add_argument("--no-strict-exclude", dest="strict_exclude",
                     action="store_false")
     ap.add_argument("--skip-package", action="store_true")
+    ap.add_argument("--skip-dns-verify", action="store_true",
+                    help="skip live Dual-Provider DNS corpus verification and "
+                         "active discovery (offline local iteration)")
     ap.add_argument("--allow-shrink", action="store_true",
                     help="publish even if a set shrank past its day-over-day "
                          "limit, once a human has reviewed the change")
@@ -1258,7 +1370,9 @@ def main() -> None:
         sys.exit(f"ERROR: {exc}")
 
     log("\n[3/7] building domain datasets")
-    doms, daudit = build_domain_sets(h)
+    doms, daudit = build_domain_sets(
+        h, ips=ips, lkg_dir=args.lkg_dir,
+        verify_dns=not args.skip_dns_verify)
     audit.update(daudit)
 
     log("\n[4/7] sanity checks")

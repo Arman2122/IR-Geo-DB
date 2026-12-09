@@ -5,11 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        `.ir` and `.ایران` domains are already covered automatically by single TLD rules.
-        For other domains, reporting upstream to [bootmortis/iran-hosted-domains](https://github.com/bootmortis/iran-hosted-domains/issues)
-        or [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community/issues)
-        helps the wider ecosystem; you can also request an addition to `data/ir-domains-add.txt`
-        or an exclusion in `data/ir-domains-exclude.txt` here.
+        `.ir` and `.ایران` (`xn--mgba3a4f16a`) domains are already covered automatically by single ccTLD suffix rules.
+        Non-`.ir` Iranian domains are maintained first-party by IR-Geo-DB (`data/ir-domains-corpus.txt`, Dual-DNS/DoH verified, plus RIPE reverse-DNS and Tranco Iranian-IP discovery). Use this form to request adding an active Iranian non-`.ir` service to `data/ir-domains-add.txt` or excluding a non-Iranian domain in `data/ir-domains-exclude.txt`.
 
   - type: dropdown
     id: action

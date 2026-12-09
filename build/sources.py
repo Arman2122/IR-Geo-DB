@@ -3,9 +3,9 @@
 
 Every input comes from the most authoritative publisher that can be reached
 from a GitHub runner: the five Regional Internet Registries for allocations,
-RIPE NCC for routing and for each provider's ASNs, the Iranian providers for
-their own ranges, and the project that maintains each blocklist. An
-aggregator is used only where the authority is unreachable, and says so.
+RIPE NCC for routing, reverse-DNS delegations and each provider's ASNs, the
+Iranian providers for their own ranges, Tranco for active-web discovery, and
+the project that maintains each blocklist.
 
 An address is Iranian only if a RIR delegated it to an organisation whose
 registered country is IR (bgp.py then adjusts that to what is routed). ipverse
@@ -20,15 +20,16 @@ Standard library only — a GitHub Actions runner needs no install step.
 from __future__ import annotations
 
 import gzip
+import io
 import ipaddress
 import json
 import re
 import socket
 import sys
+import zipfile
 from dataclasses import dataclass
 from typing import NamedTuple
 
-import geodat
 from model import clean_domain
 
 
@@ -189,8 +190,9 @@ _PB = "https://raw.githubusercontent.com/PersianBlocker/PersianBlocker/main/"
 SOURCES: list[Source] = [
     # ---- IP: the registries. Origin: authority. Iran's space is
     # overwhelmingly RIPE NCC, but an Iranian org can hold space from any
-    # RIR, so all five are read. RIPE NCC is the only required source besides
-    # ir-domains: without it there is no Iranian address set at all.
+    # RIR, so all five are read. RIPE NCC is the sole required external
+    # source: without it there is no Iranian address set at all (Iranian
+    # domains are backed by our self-owned verified corpus).
     *[
         Source(key=f"rir-{rir}", name=f"{rir.upper()} delegated statistics",
                url=url, mirrors=mirrors, parser="rir", kind="ip",
@@ -421,28 +423,29 @@ SOURCES: list[Source] = [
            min_entries=26_000, min_bytes=370_000,  # 37,191 entries, 530 KB on 2026-10-23
            max_stale_days=7),
 
-    # ---- domains: Iranian. bootmortis is an aggregator, kept only because
-    # its upstreams (enamad.ir and ito.gov.ir) time out from GitHub runners,
-    # so the registries cannot be read directly. It is the one required
-    # domain source; v2fly below is an independent second opinion.
-    Source(key="ir-domains", name="Iran Hosted Domains", parser="domains",
-           kind="domain", tier="blocklist", license="MIT",
-           homepage="https://github.com/bootmortis/iran-hosted-domains",
-           url="https://github.com/bootmortis/iran-hosted-domains/releases/latest/download/domains.txt",
-           mirrors=("https://raw.githubusercontent.com/bootmortis/iran-hosted-domains/release/domains.txt",
-                    "https://cdn.jsdelivr.net/gh/bootmortis/iran-hosted-domains@release/domains.txt"),
-           min_entries=88_000, min_bytes=1_200_000,  # 127,069 entries, 1.8 MB on 2026-10-23
+    # ---- domains: first-party Iranian discovery. Our non-.ir Iranian domain
+    # base lives in `data/ir-domains-corpus.txt` and is continuously verified
+    # via Dual-Provider DNS / DoH (`domain_verify.py`). These two direct
+    # authority/research feeds discover new Iran-hosted gTLD sites without
+    # depending on third-party routing-rule repositories:
+    #   1. RIPE NCC's reverse-DNS split database (`in-addr.arpa` / `ip6.arpa`
+    #      zones overlapping Iranian IP space -> operator NS parent domains).
+    #   2. Tranco Top-1M active-web ranking (rolling daily shards resolved
+    #      against dedicated Iranian IP space).
+    Source(key="ripe-rdns", name="RIPE NCC reverse-DNS domain database",
+           parser="ripe_rdns", kind="domain", tier="registry", optional=True,
+           license="RIPE Database (public)",
+           homepage="https://www.ripe.net/manage-ips-and-asns/db/",
+           url="https://ftp.ripe.net/ripe/dbase/split/ripe.db.domain.gz",
+           min_entries=450_000, min_bytes=16_000_000,  # 647,931 pairs, 24.4 MB on 2026-12-10
            max_stale_days=30),
-    # v2fly's Iranian categories, Persian ad category, and private domains,
-    # hand-curated from a different community (origin: maintainer), read with
-    # our own dlc.dat decoder at zero extra requests.
-    Source(key="ir-v2fly", name="v2fly domain-list-community (category-ir)",
-           parser="v2fly_dlc", kind="domain", tier="blocklist", license="MIT",
-           optional=True, homepage="https://github.com/v2fly/domain-list-community",
-           url="https://github.com/v2fly/domain-list-community/releases/latest/download/dlc.dat",
-           mirrors=("https://cdn.jsdelivr.net/gh/v2fly/domain-list-community@release/dlc.dat",),
-           min_entries=350, min_bytes=1_600_000,  # 505 entries (IR + ads-ir + private), 2.4 MB on 2026-11-20
-           max_stale_days=30),
+    Source(key="tranco", name="Tranco Top-1M active-web ranking",
+           parser="tranco_zip", kind="domain", tier="official", optional=True,
+           license="Research / public dataset",
+           homepage="https://tranco-list.eu",
+           url="https://tranco-list.eu/top-1m.csv.zip",
+           min_entries=460_000, min_bytes=6_500_000,  # 668,165 gTLDs, 9.7 MB on 2026-12-10
+           max_stale_days=14),
     # The Public Suffix List (origin: authority, Mozilla). Used only as a
     # filter, so a shared platform such as a dynamic-DNS suffix is never
     # published as an Iranian or blocked domain.
@@ -841,41 +844,143 @@ def parse_ripe_org_asns(raw: bytes) -> Parsed:
     return Parsed(out, bad)
 
 
-def parse_v2fly_dlc(raw: bytes) -> Parsed:
-    """Pull Iranian, Persian-ad, and private categories out of v2fly dlc.dat.
+# Foreign national ccTLDs, reserved special TLDs, and collapsed Iranian ccTLDs
+# excluded from non-.ir gTLD active discovery (commercialised quasi-gTLDs used
+# by Iranian services such as .io, .ai, .co, .me, .tv, .cc, .im, .app, .dev
+# remain eligible).
+_EXCLUDED_DISCOVERY_TLDS = frozenset({
+    "ir", "xn--mgba3a4f16a", "arpa", "gov", "edu", "mil", "int",
+    "ru", "su", "cn", "de", "uk", "fr", "jp", "br", "in", "pl", "it", "nl",
+    "es", "au", "ca", "kr", "tw", "vn", "id", "tr", "ua", "cz", "ch", "se",
+    "no", "dk", "fi", "be", "at", "gr", "pt", "hu", "ro", "bg", "sk", "hr",
+    "rs", "si", "lt", "lv", "ee", "za", "mx", "ar", "cl", "pe", "ve", "uy",
+    "py", "bo", "ec", "cr", "pa", "do", "gt", "sv", "hn", "ni", "cu", "pr",
+    "hk", "sg", "my", "th", "ph", "pk", "bd", "lk", "np", "kz", "uz", "az",
+    "ge", "am", "by", "md", "il", "sa", "ae", "qa", "kw", "bh", "om", "jo",
+    "lb", "eg", "ma", "dz", "tn", "ng", "ke", "gh", "tz", "ug", "et", "nz",
+    "ie", "lu", "is", "mt", "cy",
+})
 
-    Iranian categories (CATEGORY-IR, IR, TLD-IR, and any CATEGORY-*-IR other
-    than CATEGORY-ADS-IR) come out as bare names (`domain`) or `full:<name>`.
-    CATEGORY-ADS-IR entries are prefixed `ads-ir:<name>`, and PRIVATE entries
-    `private:<name>` (or `private:full:<name>`), so build.py can route each
-    bucket without fetching dlc.dat a second time. Keywords and regexps are
-    skipped.
+
+def _arpa_to_cidr(zone: str) -> str | None:
+    """Convert a byte/nibble-aligned `in-addr.arpa` or `ip6.arpa` zone to CIDR."""
+    z = zone.strip().lower().rstrip(".")
+    if z.endswith(".in-addr.arpa"):
+        parts = z[:-len(".in-addr.arpa")].split(".")
+        if not (1 <= len(parts) <= 4) or not all(
+                p.isdigit() and 0 <= int(p) <= 255 for p in parts):
+            return None
+        octets = list(reversed(parts)) + ["0"] * (4 - len(parts))
+        return f"{'.'.join(str(int(o)) for o in octets)}/{len(parts) * 8}"
+    if z.endswith(".ip6.arpa"):
+        nibbles = z[:-len(".ip6.arpa")].split(".")
+        if not (1 <= len(nibbles) <= 32) or not all(
+                len(n) == 1 and n in "0123456789abcdef" for n in nibbles):
+            return None
+        rev = "".join(reversed(nibbles))
+        padded = (rev + "0" * 32)[:32]
+        hextets = [padded[i:i + 4] for i in range(0, 32, 4)]
+        return str(ipaddress.IPv6Network(
+            f"{':'.join(hextets)}/{len(nibbles) * 4}", strict=False))
+    return None
+
+
+def parse_ripe_rdns(raw: bytes) -> Parsed:
+    """Extract `<cidr> <ns_domain>` pairs from RIPE NCC's `ripe.db.domain.gz`.
+
+    Maps byte/nibble-aligned `in-addr.arpa` and `ip6.arpa` delegations to the
+    non-.ir gTLD operator domains listed on their `nserver:` attributes (with
+    leading `ns*`/`dns*`/`srv*`/`name*`/`auth*` host labels stripped to the
+    parent domain). ENUM (`e164.arpa`) and RFC 2317 range zones are skipped.
     """
-    out, seen, bad = [], set(), 0
-    for cat in geodat.decode_geosite(raw):
-        code = cat.code.upper()
-        if code in ("CATEGORY-IR", "IR", "TLD-IR") or (
-                code.startswith("CATEGORY-") and code.endswith("-IR")
-                and code != "CATEGORY-ADS-IR"):
-            bucket = ""
-        elif code == "CATEGORY-ADS-IR":
-            bucket = "ads-ir:"
-        elif code == "PRIVATE":
-            bucket = "private:"
-        else:
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    text = raw.decode("latin-1")
+    out: list[str] = []
+    bad = 0
+    cur_cidr: str | None = None
+    cur_skip = False
+    cur_ns: set[str] = set()
+
+    def flush() -> None:
+        if cur_cidr and cur_ns:
+            for ns in sorted(cur_ns):
+                out.append(f"{cur_cidr} {ns}")
+
+    for line in text.splitlines():
+        if not line:
+            flush()
+            cur_cidr = None
+            cur_skip = False
+            cur_ns = set()
             continue
-        for kind, value in cat.domains:
-            if kind not in (geodat.ROOT_DOMAIN, geodat.FULL):
-                continue
-            name = clean_domain(value)
-            if name is None:
+        if line.startswith(("%", "#")):
+            continue
+        if line.startswith("domain:"):
+            zone = line.split(":", 1)[1].strip().lower().rstrip(".")
+            if not zone.endswith(".arpa"):
                 bad += 1
-            else:
-                tok = (f"{bucket}full:{name}" if kind == geodat.FULL
-                       else f"{bucket}{name}")
-                if tok not in seen:
-                    seen.add(tok)
-                    out.append(tok)
+                cur_cidr = None
+                cur_skip = True
+                continue
+            cur_cidr = _arpa_to_cidr(zone)
+            cur_skip = cur_cidr is None
+        elif line.startswith("nserver:") and not cur_skip and cur_cidr:
+            tokens = line.split(":", 1)[1].strip().split()
+            if not tokens:
+                bad += 1
+                continue
+            ns_host = clean_domain(tokens[0])
+            if ns_host is None or "." not in ns_host:
+                bad += 1
+                continue
+            labels = ns_host.split(".")
+            cand = (".".join(labels[1:])
+                    if len(labels) >= 3
+                    and labels[0].startswith(("ns", "dns", "srv", "name", "auth"))
+                    else ns_host)
+            if "." not in cand:
+                continue
+            if cand.rsplit(".", 1)[-1] in _EXCLUDED_DISCOVERY_TLDS:
+                continue
+            cur_ns.add(cand)
+    flush()
+    return Parsed(out, bad)
+
+
+def parse_tranco_zip(raw: bytes) -> Parsed:
+    """Extract rank-ordered non-.ir gTLD candidate domains from Tranco Top-1M.
+
+    Accepts either Tranco's official `.csv.zip` archive or raw `rank,domain`
+    CSV bytes. Preserves rank order so rolling daily shards scan highest-traffic
+    sites first.
+    """
+    if raw[:4] == b"PK\x03\x04":
+        with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+            names = zf.namelist()
+            if not names:
+                raise ValueError("empty Tranco zip archive")
+            csv_bytes = zf.read(names[0])
+    else:
+        csv_bytes = raw
+
+    out: list[str] = []
+    bad = 0
+    for line in _text(csv_bytes).splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        rank_s, sep, dom_s = line.partition(",")
+        if not sep or not rank_s.strip().isdigit():
+            bad += 1
+            continue
+        cleaned = clean_domain(dom_s)
+        if cleaned is None or "." not in cleaned:
+            bad += 1
+            continue
+        if cleaned.rsplit(".", 1)[-1] in _EXCLUDED_DISCOVERY_TLDS:
+            continue
+        out.append(cleaned)
     return Parsed(out, bad)
 
 
@@ -977,7 +1082,8 @@ PARSERS = {
     "oracle_json": parse_oracle_json, "csv_cidr": parse_csv_cidr,
     "ris": parse_ris, "rpki_json": parse_rpki_json,
     "ripe_org_asns": parse_ripe_org_asns,
-    "v2fly_dlc": parse_v2fly_dlc, "psl": parse_psl,
+    "ripe_rdns": parse_ripe_rdns, "tranco_zip": parse_tranco_zip,
+    "psl": parse_psl,
     "hosts": parse_hosts, "domains": parse_domains,
     "adblock": parse_adblock, "adguard_allow": parse_adguard_allow,
 }
