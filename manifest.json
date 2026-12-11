@@ -1,0 +1,1616 @@
+{
+  "version": "v2026.12.11",
+  "generated": "2026-12-11 19:57:15 UTC",
+  "files": [
+    {
+      "file": "adguard/ads-ir.txt",
+      "entries": 290,
+      "note": "",
+      "bytes": 5503,
+      "sha256": "7a14691b79368ef2242310eaac48e676e0cde23e3eee87c30d686ff8e86780e4"
+    },
+    {
+      "file": "adguard/ads.txt",
+      "entries": 90266,
+      "note": "",
+      "bytes": 2136691,
+      "sha256": "95232f94eb66f3db5f12c7f6b66953f19d74ccec4edd81459684db7667889487"
+    },
+    {
+      "file": "adguard/block-all.txt",
+      "entries": 265803,
+      "note": "",
+      "bytes": 5956465,
+      "sha256": "03b94d22dbb0cc308e4ff539f65b59f2e1963741ee00916f60dd726aa434f2d8"
+    },
+    {
+      "file": "adguard/cryptominers.txt",
+      "entries": 296,
+      "note": "",
+      "bytes": 6093,
+      "sha256": "c1232ad471256b0f5cda37fdc4a02e6b76aee8fae73d5ffa75159abeb8079142"
+    },
+    {
+      "file": "adguard/malware.txt",
+      "entries": 128509,
+      "note": "",
+      "bytes": 2738416,
+      "sha256": "4416c8f48e03b7f94e3a1caa1f18b9740fbf6cb7f5785c04928487595bc4ed39"
+    },
+    {
+      "file": "adguard/nsfw.txt",
+      "entries": 52084,
+      "note": "",
+      "bytes": 967721,
+      "sha256": "24ae6178dffce9328085b3100eb835f025136946244c56a75011f148275966f0"
+    },
+    {
+      "file": "adguard/phishing.txt",
+      "entries": 109647,
+      "note": "",
+      "bytes": 2474527,
+      "sha256": "8744253f614ce3970668a1b1a097782e13b8ede4b9cb53a87af5dca096985053"
+    },
+    {
+      "file": "amnezia/ir-cdn-ipv4.json",
+      "entries": 343,
+      "note": "",
+      "bytes": 19579,
+      "sha256": "a4c881fd3afa70eb64c47431c05f44cd2966fdb69494171dab606c2a50770f8b"
+    },
+    {
+      "file": "amnezia/ir-domains.json",
+      "entries": 42708,
+      "note": "",
+      "bytes": 2376139,
+      "sha256": "b6f1bb9e2bec757e46c3dc37d13c9f23eda6ff5b8a1304192cc3bd76beb75621"
+    },
+    {
+      "file": "amnezia/ir-full-ipv4.json",
+      "entries": 1994,
+      "note": "",
+      "bytes": 113045,
+      "sha256": "f54bd9803547e7270f8e377fb50b212fba98fcc4e2ae8e3b58c73934fc2bccae"
+    },
+    {
+      "file": "amnezia/ir-ipv4.json",
+      "entries": 1923,
+      "note": "",
+      "bytes": 108942,
+      "sha256": "23b3b262c9586bfe29cf068e62ebf48d082277c841b77c850079fd7393cfb83a"
+    },
+    {
+      "file": "clash/ads-domain.list",
+      "entries": 90266,
+      "note": "",
+      "bytes": 2046440,
+      "sha256": "550d2ab657482a131a3085db4a8465b00f148bbd822fdf326626b23d8ca07165"
+    },
+    {
+      "file": "clash/ads-domain.yaml",
+      "entries": 90266,
+      "note": "",
+      "bytes": 2588038,
+      "sha256": "435f57b7f2460cc3c4a85b839d855abd4e8fab3eed80705dceb83e5776a8441d"
+    },
+    {
+      "file": "clash/ads-ir-domain.list",
+      "entries": 290,
+      "note": "",
+      "bytes": 5228,
+      "sha256": "2123fa6064a582a5c0fcdc56c5bd92c3748303a1cacc7a915587e35b491149ce"
+    },
+    {
+      "file": "clash/ads-ir-domain.yaml",
+      "entries": 290,
+      "note": "",
+      "bytes": 6970,
+      "sha256": "69b7c7da5402ebc5b78bc9ccb9c19b41998252057370a7625d42caf514fe87eb"
+    },
+    {
+      "file": "clash/config-snippet.yaml",
+      "entries": 7,
+      "note": "",
+      "bytes": 1924,
+      "sha256": "79815ffba4f17c37119e3fc015a3ab88565c5e2439c2a4bac7f3d2d80bfd67da"
+    },
+    {
+      "file": "clash/cryptominers-domain.list",
+      "entries": 296,
+      "note": "",
+      "bytes": 5812,
+      "sha256": "0c19e59c47515cf75ca0a08cb5fc02bb2ddb98ca702149f7173658d0e133d4d3"
+    },
+    {
+      "file": "clash/cryptominers-domain.yaml",
+      "entries": 296,
+      "note": "",
+      "bytes": 7590,
+      "sha256": "0657aee420d0a033889634f297954c5fc514a57c6566d3e73607ad4eebe7fd6a"
+    },
+    {
+      "file": "clash/ir-cdn-ip.list",
+      "entries": 380,
+      "note": "",
+      "bytes": 6555,
+      "sha256": "6520904e2af9870f12fbb9019d2ce385353c38c39cb260f22fdafab2ed784a60"
+    },
+    {
+      "file": "clash/ir-cdn-ip.yaml",
+      "entries": 380,
+      "note": "",
+      "bytes": 8837,
+      "sha256": "ce2f0b66628f3a0bc863b7df6223646bb651848cadc42999712ec9c9cc0796d3"
+    },
+    {
+      "file": "clash/ir-domain.list",
+      "entries": 42708,
+      "note": "",
+      "bytes": 710833,
+      "sha256": "090bb31c399f1a941ede1f0d0f4679348f7acbe4f91f0e70523df10e66cde392"
+    },
+    {
+      "file": "clash/ir-domain.yaml",
+      "entries": 42708,
+      "note": "",
+      "bytes": 967083,
+      "sha256": "583d4482c563857ea2fb1f8e119032ed60a9181d457099c9ab7f753ac6e90a11"
+    },
+    {
+      "file": "clash/ir-full-ip.list",
+      "entries": 2637,
+      "note": "",
+      "bytes": 41675,
+      "sha256": "0830cfee97a4d79eb68786c4c659ab1ae0a00c7177ee18c8fb9031e793d3dc7e"
+    },
+    {
+      "file": "clash/ir-full-ip.yaml",
+      "entries": 2637,
+      "note": "",
+      "bytes": 57499,
+      "sha256": "565448021b1bdbfdb1916acda041777be7e9c67210798a8868ff85cef15beed9"
+    },
+    {
+      "file": "clash/ir-ip.list",
+      "entries": 2564,
+      "note": "",
+      "bytes": 40294,
+      "sha256": "09f20125341e7557d2676432b7b8be29f08a1e4a70deed2238b0c1d44e445425"
+    },
+    {
+      "file": "clash/ir-ip.yaml",
+      "entries": 2564,
+      "note": "",
+      "bytes": 55680,
+      "sha256": "22386f35ff103829f94b4288a0689567aed7dee6d26d4cca5c46d8874e9623a4"
+    },
+    {
+      "file": "clash/malware-domain.list",
+      "entries": 128509,
+      "note": "",
+      "bytes": 2609922,
+      "sha256": "fb09d413c8a740adcc8d966a0e7bb8343383258a4edf24a95afbe6b21f4672b8"
+    },
+    {
+      "file": "clash/malware-domain.yaml",
+      "entries": 128509,
+      "note": "",
+      "bytes": 3380978,
+      "sha256": "5755c74f663fa0c087b5e111d5f60b74c4332e046e33f4e1873661d5777f68cb"
+    },
+    {
+      "file": "clash/malware-ip.list",
+      "entries": 29068,
+      "note": "",
+      "bytes": 502024,
+      "sha256": "8d91f372767807cd63231d682129f88f2bc70cebfcc65e185524dcc9503591bc"
+    },
+    {
+      "file": "clash/malware-ip.yaml",
+      "entries": 29068,
+      "note": "",
+      "bytes": 676434,
+      "sha256": "7bca8a94bbf87b76662f9536046d60d59cf4b7e12e6e8c687aeb9f3315c6f382"
+    },
+    {
+      "file": "clash/nsfw-domain.list",
+      "entries": 52084,
+      "note": "",
+      "bytes": 915652,
+      "sha256": "9efcacb4d8968306be914dcb3fcc7feaa8644932d59516984c84dca63207f2ba"
+    },
+    {
+      "file": "clash/nsfw-domain.yaml",
+      "entries": 52084,
+      "note": "",
+      "bytes": 1228158,
+      "sha256": "59a853a255b1220107678114aa465e20ce3458631a09766b2041d1b6802aca9e"
+    },
+    {
+      "file": "clash/phishing-domain.list",
+      "entries": 109647,
+      "note": "",
+      "bytes": 2364895,
+      "sha256": "dc1e2a23627df317a07856cd0c6eaf9e54862c4b54d5cf8a7118380c395126ed"
+    },
+    {
+      "file": "clash/phishing-domain.yaml",
+      "entries": 109647,
+      "note": "",
+      "bytes": 3022779,
+      "sha256": "f09e3541ef4c06148a0fb5eaf4b5f83d794297a9ba988118099830d526196503"
+    },
+    {
+      "file": "clash/phishing-ip.list",
+      "entries": 0,
+      "note": "",
+      "bytes": 215,
+      "sha256": "495bc5beb2d5901b72f8bf9bdd9d361b997c89f27df81e411b2508208b858279"
+    },
+    {
+      "file": "clash/phishing-ip.yaml",
+      "entries": 0,
+      "note": "",
+      "bytes": 217,
+      "sha256": "f416125e6be7f612be685a7d09d503c6f0885bb46cbb56624dafbd1763e92526"
+    },
+    {
+      "file": "clash/private-domain.list",
+      "entries": 118,
+      "note": "",
+      "bytes": 2742,
+      "sha256": "3e124d3ae3f9555214f4f6ad542ec18ce7792d7eb82768068e16f620245403ab"
+    },
+    {
+      "file": "clash/private-domain.yaml",
+      "entries": 118,
+      "note": "",
+      "bytes": 3452,
+      "sha256": "e7243ccc31a6f23122869fab806c372ba0467a702a7f14bf3529f130a0e6f44a"
+    },
+    {
+      "file": "clash/private-ip.list",
+      "entries": 24,
+      "note": "",
+      "bytes": 541,
+      "sha256": "f12017fc7992c886305cab88480e74268ec26190225f833b7a8fe51220a62261"
+    },
+    {
+      "file": "clash/private-ip.yaml",
+      "entries": 24,
+      "note": "",
+      "bytes": 687,
+      "sha256": "ea64c6d211525cd57606f4a89351797c0f6c363691fbc21867b7b90b6186a14a"
+    },
+    {
+      "file": "dnsmasq/ads-block.conf",
+      "entries": 90266,
+      "note": "",
+      "bytes": 2768561,
+      "sha256": "e07c38b299c9d2724bf4321f28e075e578316566e191723fc2fe226a84272390"
+    },
+    {
+      "file": "dnsmasq/ads-ir-block.conf",
+      "entries": 290,
+      "note": "",
+      "bytes": 7541,
+      "sha256": "83f8b04315ee772b805b1f0d3bed4a83d467d596a847bffd11aeb454c89a2c38"
+    },
+    {
+      "file": "dnsmasq/block-all-block.conf",
+      "entries": 265803,
+      "note": "",
+      "bytes": 7817094,
+      "sha256": "720c50506516300eef21fe9a2eb41e752e2e803dd0321a9a702170b51b5985e9"
+    },
+    {
+      "file": "dnsmasq/cryptominers-block.conf",
+      "entries": 296,
+      "note": "",
+      "bytes": 8173,
+      "sha256": "f85e4c414a4d946ebc7305f73d4bb8cb8aec81448be1cba5a8b13d00652c642d"
+    },
+    {
+      "file": "dnsmasq/ir-route.conf",
+      "entries": 42708,
+      "note": "",
+      "bytes": 1607704,
+      "sha256": "f00fd4f974dd8466b26fac485e25c7ad33c71285bdf1ac965baf8f5f0511d2f6"
+    },
+    {
+      "file": "dnsmasq/malware-block.conf",
+      "entries": 128509,
+      "note": "",
+      "bytes": 3637987,
+      "sha256": "e9e3172bf5c07545103f56f8e732d3c90c9a798d456539cf63d36a624af3bb50"
+    },
+    {
+      "file": "dnsmasq/nsfw-block.conf",
+      "entries": 52084,
+      "note": "",
+      "bytes": 1332317,
+      "sha256": "79c0b77bbfb3d474dae4c9ddf4a2b722c7feef2ac0faec1de9404445c712fbb3"
+    },
+    {
+      "file": "dnsmasq/phishing-block.conf",
+      "entries": 109647,
+      "note": "",
+      "bytes": 3242064,
+      "sha256": "ed52eb9df849869abc7f30956411e8f5ae8728133bc7ab65efc8821e5364b957"
+    },
+    {
+      "file": "hosts/ads-ir.txt",
+      "entries": 290,
+      "note": "",
+      "bytes": 6950,
+      "sha256": "88c850a7a0662e311e36a0f42f8a0aec0ce6ed9504b3edb5ba7c7893231e34f4"
+    },
+    {
+      "file": "hosts/ads.txt",
+      "entries": 90266,
+      "note": "",
+      "bytes": 2588018,
+      "sha256": "65fb58196e225ee071731543f69826d505b9918f55e68de78caccdb596d3afc3"
+    },
+    {
+      "file": "hosts/block-all.txt",
+      "entries": 265803,
+      "note": "",
+      "bytes": 7285477,
+      "sha256": "1c7e2bb161102aa5955bc87699035b50c0e3547ad890c450bfc5258ab92a4a24"
+    },
+    {
+      "file": "hosts/cryptominers.txt",
+      "entries": 296,
+      "note": "",
+      "bytes": 7570,
+      "sha256": "eb457ff3169a6f33cb9fe02c73ae0e513df3904109a2ab001619bc6a7b447b13"
+    },
+    {
+      "file": "hosts/malware.txt",
+      "entries": 128509,
+      "note": "",
+      "bytes": 3380958,
+      "sha256": "21ba64364d705ef54fbc4efab2a3c8b4ed007790ea7946a66ea05a22a29aa01d"
+    },
+    {
+      "file": "hosts/nsfw.txt",
+      "entries": 52084,
+      "note": "",
+      "bytes": 1228138,
+      "sha256": "8645d7e63476254add814df653509d5cf6ea488a007b2ea0d0df00cdc7cd2826"
+    },
+    {
+      "file": "hosts/phishing.txt",
+      "entries": 109647,
+      "note": "",
+      "bytes": 3022759,
+      "sha256": "a2822d9e7a9401ed5fd2fb8a0d77301139abde220d99bc4b1ef90f0cd4ebdd41"
+    },
+    {
+      "file": "ipset/ir-cdn.ipset",
+      "entries": 380,
+      "note": "",
+      "bytes": 14638,
+      "sha256": "43fb7e5ef38d90886c74ca45a7294cb800f28c9d1fc94c3ea7c239de685821af"
+    },
+    {
+      "file": "ipset/ir-full.ipset",
+      "entries": 2637,
+      "note": "",
+      "bytes": 99796,
+      "sha256": "bff56bae6459e4f7b2e1ae993e8a2c7227a2062b36922b6fa83fdddfeb4ecac1"
+    },
+    {
+      "file": "ipset/ir.ipset",
+      "entries": 2564,
+      "note": "",
+      "bytes": 83969,
+      "sha256": "e85e3ab5b50559bb66f728446bd4751993840a9f7a3872441ad428bfe6f2c839"
+    },
+    {
+      "file": "ipset/malware.ipset",
+      "entries": 29068,
+      "note": "",
+      "bytes": 1141563,
+      "sha256": "27ead808f1726d1f49a096754b469526762e83c934b77feaf8509aa2667726d4"
+    },
+    {
+      "file": "ipset/phishing.ipset",
+      "entries": 0,
+      "note": "",
+      "bytes": 195,
+      "sha256": "255a6008385b5492872e3ec6ce303aaadbb7d88f1aa7d8c82593d04bc638a797"
+    },
+    {
+      "file": "ipset/private.ipset",
+      "entries": 24,
+      "note": "",
+      "bytes": 1176,
+      "sha256": "8569d03613f8279d64108768722ef4e0e0ae2a2960dbd140035a88e90ff37529"
+    },
+    {
+      "file": "json/ir-cdn-ip.json",
+      "entries": 380,
+      "note": "",
+      "bytes": 9299,
+      "sha256": "2750307118562f920b11a63a788e7d28a8af2af08a141543c2f115be5f847774"
+    },
+    {
+      "file": "json/ir-full-ip.json",
+      "entries": 2637,
+      "note": "",
+      "bytes": 60230,
+      "sha256": "6737774592ef41ca6f803669b880b41b39c5c9c272265e2b7d5639a76f2353c3"
+    },
+    {
+      "file": "json/ir-ip.json",
+      "entries": 2564,
+      "note": "",
+      "bytes": 58237,
+      "sha256": "f2f2a7c9a57e07ce7e83dd826e2fc98c01489532b972a6b70f7ab51142419fac"
+    },
+    {
+      "file": "json/malware-ip.json",
+      "entries": 29068,
+      "note": "",
+      "bytes": 705491,
+      "sha256": "de8f4ce2aa1b97154ffb4666d7a17cfbfa78fe6c1173c8d15cb95092b3e69555"
+    },
+    {
+      "file": "json/phishing-ip.json",
+      "entries": 0,
+      "note": "",
+      "bytes": 190,
+      "sha256": "ad5d4bdc4e8e88f4a534b8d41a4d5f184552f201492e29f4285a44cd38c484fe"
+    },
+    {
+      "file": "json/private-ip.json",
+      "entries": 24,
+      "note": "",
+      "bytes": 699,
+      "sha256": "5598fa2a34b06ae49386e7520ff558c52c0727a331f5e36ebe34abb497b2211e"
+    },
+    {
+      "file": "mihomo/ads-domain.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 821456,
+      "sha256": "a4b7c37df6648c9dde0d6087f6a53bc55e95d4d4595e1377eca721b484a279e3"
+    },
+    {
+      "file": "mihomo/ads-ir-domain.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 3035,
+      "sha256": "9fba8737b025950cbd6c80f9307d3931c07140cb0687d6f24a611f0c823cc508"
+    },
+    {
+      "file": "mihomo/cryptominers-domain.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 3364,
+      "sha256": "6522bdba2094517b26a5ffa3d9e02f88dfc32d2edad0d10e06d6b79e2fca3e12"
+    },
+    {
+      "file": "mihomo/ir-cdn-ip.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 2467,
+      "sha256": "79dfd4c9cb3e62576c97b400583f24c6748f6b7494e0485ea3b592806bd5e7b2"
+    },
+    {
+      "file": "mihomo/ir-domain.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 241975,
+      "sha256": "3eeab97cc2e88d53e69391dcf8932e62748e7b8213a4218f96318f054dde682e"
+    },
+    {
+      "file": "mihomo/ir-full-ip.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 15332,
+      "sha256": "8820907c0c4aae08a11e73a7256449e4a26fd2e9919e537ce0c75f0cfb00a2af"
+    },
+    {
+      "file": "mihomo/ir-ip.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 13798,
+      "sha256": "ab88e7c7f8e177a3557df1e69170b081f9befbbe2db9af9388997a50a1f9fcb2"
+    },
+    {
+      "file": "mihomo/malware-domain.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 1062491,
+      "sha256": "f12603708f410e576c2a01192f649aa0c3413398230509894cc35ad8c0b9c928"
+    },
+    {
+      "file": "mihomo/malware-ip.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 76348,
+      "sha256": "a7e50e7b5551475704b0161110c6ecb918866831300dcc983a35950c3907922b"
+    },
+    {
+      "file": "mihomo/nsfw-domain.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 353912,
+      "sha256": "07c49c0b0f8a980ff73a91c1282503fecb7abe83efff84bbdaf9d89d80546be4"
+    },
+    {
+      "file": "mihomo/phishing-domain.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 983926,
+      "sha256": "e92cc1fd97db5e5e3edde1422b8140e2ab578328cd9308babfc945f4da6a2d95"
+    },
+    {
+      "file": "mihomo/private-domain.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 580,
+      "sha256": "7967b4c61a70f1bc42098083111f28325b244331db42d674fb90417a8775ad12"
+    },
+    {
+      "file": "mihomo/private-ip.mrs",
+      "entries": 0,
+      "note": "",
+      "bytes": 208,
+      "sha256": "56c6b9071d9fa7832207f93302f7aa806cff57f5a290170c704c1e75b249c4b8"
+    },
+    {
+      "file": "mikrotik/adlist-ads-ir.txt",
+      "entries": 290,
+      "note": "",
+      "bytes": 6950,
+      "sha256": "40b51aae0b3c9ed7083b40297567fe42471e836d3305b663c4150bdb0d6c9d3b"
+    },
+    {
+      "file": "mikrotik/adlist-ads.txt",
+      "entries": 90266,
+      "note": "",
+      "bytes": 2588018,
+      "sha256": "cbd85a49e705cf2ac9dee1739a83305ef4f314edaafd2bf2a5bd27d647c99acc"
+    },
+    {
+      "file": "mikrotik/adlist-block-all.txt",
+      "entries": 265803,
+      "note": "",
+      "bytes": 7285477,
+      "sha256": "4e6d860087e81bf15831e7645f7e9a5fe0b2ce949ca18f97d63cceb66ec62436"
+    },
+    {
+      "file": "mikrotik/adlist-cryptominers.txt",
+      "entries": 296,
+      "note": "",
+      "bytes": 7570,
+      "sha256": "f227cdcdbebb1653da75477aa5b51dc59ff9d1d0a6d00eb94341c7d26e0a590e"
+    },
+    {
+      "file": "mikrotik/adlist-malware.txt",
+      "entries": 128509,
+      "note": "",
+      "bytes": 3380958,
+      "sha256": "63d49483e16c79ecea5e0793ecbe450e2aa48e80bad0f5e681563c50d6e898be"
+    },
+    {
+      "file": "mikrotik/adlist-nsfw.txt",
+      "entries": 52084,
+      "note": "",
+      "bytes": 1228138,
+      "sha256": "eb7eb2c0961ab5109e303cf662f6888122a36ff2c63dd0a1d7d15e2d896f54b8"
+    },
+    {
+      "file": "mikrotik/adlist-phishing.txt",
+      "entries": 109647,
+      "note": "",
+      "bytes": 3022759,
+      "sha256": "db80fa1e2c6157558317c19a72a5a9c894b325129fc125c51b3823b40bf1b68e"
+    },
+    {
+      "file": "mikrotik/auto-update.rsc",
+      "entries": 1,
+      "note": "",
+      "bytes": 1464,
+      "sha256": "6fca6b511675449f970eb5bec9dfd55fa579bba0b8750a9bef973f507000054f"
+    },
+    {
+      "file": "mikrotik/ir-cdn-ipv4-reset.rsc",
+      "entries": 343,
+      "note": "",
+      "bytes": 14213,
+      "sha256": "aa9ecd20005b40c8f4a14bbcf3012a432801688daecc0c548dea46d7ae9d5ca8"
+    },
+    {
+      "file": "mikrotik/ir-cdn-ipv4.rsc",
+      "entries": 343,
+      "note": "",
+      "bytes": 14175,
+      "sha256": "aaffc6cba60decde4ffd12bcbfc893e6d0d7e6e42f744fb5a39f1c246aff4dd7"
+    },
+    {
+      "file": "mikrotik/ir-cdn-ipv6-reset.rsc",
+      "entries": 37,
+      "note": "",
+      "bytes": 2004,
+      "sha256": "4b62ec01757c7635ccdbac3f389748c6c5558b5e395ebfb896d8bae3b67db2f3"
+    },
+    {
+      "file": "mikrotik/ir-cdn-ipv6.rsc",
+      "entries": 37,
+      "note": "",
+      "bytes": 1966,
+      "sha256": "ccb1d341b4f34be15a54314f8775f882a3dd558c75debead400b473e681994d5"
+    },
+    {
+      "file": "mikrotik/ir-dns-reset.rsc",
+      "entries": 42708,
+      "note": "",
+      "bytes": 5237949,
+      "sha256": "80e54c310c24332ee3a8f0939df574b808f8653b2d8fc364b905cf2d0ff5e297"
+    },
+    {
+      "file": "mikrotik/ir-dns.rsc",
+      "entries": 42708,
+      "note": "",
+      "bytes": 5237913,
+      "sha256": "4c53fc2602198356862a713c5b2da0c87415520641fff61316eb0572b5154b68"
+    },
+    {
+      "file": "mikrotik/ir-full-ipv4-reset.rsc",
+      "entries": 1994,
+      "note": "",
+      "bytes": 81710,
+      "sha256": "3c7d59e75b3b4806f346b303d2f6f22e8d1f5bb9fc1333a3ec2c31feca82ac23"
+    },
+    {
+      "file": "mikrotik/ir-full-ipv4.rsc",
+      "entries": 1994,
+      "note": "",
+      "bytes": 81671,
+      "sha256": "95f35e99dfd7c9ee252f449c5de429942c2ce4bef4533c4417acac05e874793c"
+    },
+    {
+      "file": "mikrotik/ir-full-ipv6-reset.rsc",
+      "entries": 643,
+      "note": "",
+      "bytes": 26538,
+      "sha256": "3d88d589d1ccfd46e3e054b3a3c81ef2835827255d1ae68a90cee7dbb62fabc7"
+    },
+    {
+      "file": "mikrotik/ir-full-ipv6.rsc",
+      "entries": 643,
+      "note": "",
+      "bytes": 26499,
+      "sha256": "fef1aa1f14a00cadff9b4f587e4f8f85f86d555d05b99cbe0881ef20502837ef"
+    },
+    {
+      "file": "mikrotik/ir-ipv4-reset.rsc",
+      "entries": 1923,
+      "note": "",
+      "bytes": 68970,
+      "sha256": "8e0f29d0b1b1b118424d37bfcbc108dc4c84b3af9d3cbd26271772511d05a954"
+    },
+    {
+      "file": "mikrotik/ir-ipv4.rsc",
+      "entries": 1923,
+      "note": "",
+      "bytes": 68936,
+      "sha256": "e90dc6a6a2e7065b8e6de6489adf366087860bfc7b8dcc9570bb8c26e338933f"
+    },
+    {
+      "file": "mikrotik/ir-ipv6-reset.rsc",
+      "entries": 641,
+      "note": "",
+      "bytes": 23084,
+      "sha256": "a2818a1be579f4b2b089aeed51a9d49a5274bdd28f8cd5cc63943048e0d0d153"
+    },
+    {
+      "file": "mikrotik/ir-ipv6.rsc",
+      "entries": 641,
+      "note": "",
+      "bytes": 23050,
+      "sha256": "949e932d949d12b6ef28326613146907d669875c891d48db01fea7fbfbf6e62b"
+    },
+    {
+      "file": "mikrotik/malware-ipv4-reset.rsc",
+      "entries": 29068,
+      "note": "",
+      "bytes": 1228799,
+      "sha256": "e30b97311a8900178d4186f9fd6cf3f7963c237f2e4c2f13b04a9c6a3e05afc7"
+    },
+    {
+      "file": "mikrotik/malware-ipv4.rsc",
+      "entries": 29068,
+      "note": "",
+      "bytes": 1228760,
+      "sha256": "39d0094bfba45b6ec02b79f6c7482e575c9e76f566b83327d6ece066880f6e5b"
+    },
+    {
+      "file": "mikrotik/private-ipv4-reset.rsc",
+      "entries": 14,
+      "note": "",
+      "bytes": 858,
+      "sha256": "7d0d2e71f5510ce83237f3e0476a2d7c4b7175c51c3918e48110592ed4fb1b7a"
+    },
+    {
+      "file": "mikrotik/private-ipv4.rsc",
+      "entries": 14,
+      "note": "",
+      "bytes": 819,
+      "sha256": "ddbc4727ad7ac409316763fdf5bb47b7b3eff51b135f1639925bf391e49de039"
+    },
+    {
+      "file": "mikrotik/private-ipv6-reset.rsc",
+      "entries": 10,
+      "note": "",
+      "bytes": 679,
+      "sha256": "e78d2be5c78bd1a0a96c3fcae651736564496d8dfea7d83904d103a089e0d6fc"
+    },
+    {
+      "file": "mikrotik/private-ipv6.rsc",
+      "entries": 10,
+      "note": "",
+      "bytes": 640,
+      "sha256": "2e33178986dd8283de92fdf0db6852dcfc4a56ff6721c71455104dca6cce3a23"
+    },
+    {
+      "file": "nftables/ir-cdn.nft",
+      "entries": 380,
+      "note": "",
+      "bytes": 7643,
+      "sha256": "134f97cae10a7be368632e43c8b015a3dd0702f9891d7aae129c664ed29b8658"
+    },
+    {
+      "file": "nftables/ir-full.nft",
+      "entries": 2637,
+      "note": "",
+      "bytes": 46724,
+      "sha256": "c23c81e469cd478a42b42d1e302a8ad8e79aaac1632c1038318dd8f062121b4d"
+    },
+    {
+      "file": "nftables/ir.nft",
+      "entries": 2564,
+      "note": "",
+      "bytes": 45186,
+      "sha256": "5d23b34caed9eb5fbd3f3f0e0b8efc81897f46a72e5cd80c6c842338e19e4a52"
+    },
+    {
+      "file": "nftables/malware.nft",
+      "entries": 29068,
+      "note": "",
+      "bytes": 553118,
+      "sha256": "91b231ecd21f84f34b7e2e7655df764b4cf41d619a4b5bddb8d177a949edc0a6"
+    },
+    {
+      "file": "nftables/phishing.nft",
+      "entries": 0,
+      "note": "",
+      "bytes": 233,
+      "sha256": "65d65a6e4a44c41442aa0f9284f3ca256aa3ed8b3f3c076f646fced0ddec0551"
+    },
+    {
+      "file": "nftables/private.nft",
+      "entries": 24,
+      "note": "",
+      "bytes": 1015,
+      "sha256": "fb229dcb4b118b597d89da04dd78a73eab1dfda978d67be4f25694af257b72ca"
+    },
+    {
+      "file": "quantumultx/ads-domain.list",
+      "entries": 90266,
+      "note": "",
+      "bytes": 3580957,
+      "sha256": "b5942f15c096c11219c121f8bded809f95880b3cd74469ea59ebc04593132f49"
+    },
+    {
+      "file": "quantumultx/ads-ir-domain.list",
+      "entries": 290,
+      "note": "",
+      "bytes": 10153,
+      "sha256": "bde6aa6e3d29039d612edb05bdf649961c8ca7bfe6ae0a262827f54d02f75913"
+    },
+    {
+      "file": "quantumultx/cryptominers-domain.list",
+      "entries": 296,
+      "note": "",
+      "bytes": 10839,
+      "sha256": "f96ff7d84dbf7392a76a523a256f63545554bc612e6ad4859e2d6020b8b650bb"
+    },
+    {
+      "file": "quantumultx/ir-cdn-ip.list",
+      "entries": 380,
+      "note": "",
+      "bytes": 12287,
+      "sha256": "fffd45ff51675711ca0e128293c46b44929a7f107464e4c89dc711e7f234b769"
+    },
+    {
+      "file": "quantumultx/ir-domain.list",
+      "entries": 42708,
+      "note": "",
+      "bytes": 1436864,
+      "sha256": "dac9e8b494e2612af53afb72da2ff38ef87de14c35cdd3a5d16c68cebe0bb145"
+    },
+    {
+      "file": "quantumultx/ir-full-ip.list",
+      "entries": 2637,
+      "note": "",
+      "bytes": 81868,
+      "sha256": "ae019533ad03537bb23283406a6b8e98b696a919fd778887ea7e59a97310da55"
+    },
+    {
+      "file": "quantumultx/ir-ip.list",
+      "entries": 2564,
+      "note": "",
+      "bytes": 79390,
+      "sha256": "44e692d8a9f628c631d8e4bd5cbdfc808eb64eb99f199c118c52326dcac488cb"
+    },
+    {
+      "file": "quantumultx/malware-ip.list",
+      "entries": 29068,
+      "note": "",
+      "bytes": 938039,
+      "sha256": "95dd64028b4a55b56889edc96758d01a01f4a5e56b7428a19b77bde3d01db271"
+    },
+    {
+      "file": "quantumultx/nsfw-domain.list",
+      "entries": 52084,
+      "note": "",
+      "bytes": 1801075,
+      "sha256": "c9d83003455ea27d8c01286934e5f6e27483d277d97e9e57c2ec63dd071275da"
+    },
+    {
+      "file": "quantumultx/phishing-ip.list",
+      "entries": 0,
+      "note": "",
+      "bytes": 210,
+      "sha256": "341362775fa4bea0af806849bb04ae5a330eca1c545bb3f3bc12da407866c819"
+    },
+    {
+      "file": "quantumultx/private-domain.list",
+      "entries": 118,
+      "note": "",
+      "bytes": 4738,
+      "sha256": "4abb47c8650f88c64875307a89d736ef15e710d89ab1c53c2bef0b347326c0c2"
+    },
+    {
+      "file": "quantumultx/private-ip.list",
+      "entries": 24,
+      "note": "",
+      "bytes": 906,
+      "sha256": "feeeea22cc373db1ab46f209d36372abb4a216263d69526a02ea41b940b6a424"
+    },
+    {
+      "file": "rpz/ads-ir.zone",
+      "entries": 290,
+      "note": "",
+      "bytes": 14352,
+      "sha256": "b03f2dbc90ec0a7f30fcd40b7c2c1bcc4a82f1d8a8d442acb41e08e7630a4e75"
+    },
+    {
+      "file": "rpz/ads.zone",
+      "entries": 90266,
+      "note": "",
+      "bytes": 5356416,
+      "sha256": "75d9ca7d5da965c0a36956008a7c95c697453021c59ad3bf002e3f00581bee13"
+    },
+    {
+      "file": "rpz/cryptominers.zone",
+      "entries": 296,
+      "note": "",
+      "bytes": 15616,
+      "sha256": "900f66739a14797ac456ee76ac230da210575e4c5b23fcf59f0b03863b73cdfa"
+    },
+    {
+      "file": "rpz/nsfw.zone",
+      "entries": 52084,
+      "note": "",
+      "bytes": 2560322,
+      "sha256": "d6eb2c346d2dcba5e975674152f2574543423ccd322f61064b153fba9d98e4b6"
+    },
+    {
+      "file": "sing-box/config-snippet.json",
+      "entries": 7,
+      "note": "",
+      "bytes": 2352,
+      "sha256": "f48372a180e0aaf7ce7974be3c206ab0ff350960181b80476687d3cf8c2ad82c"
+    },
+    {
+      "file": "sing-box/rule-set/geoip-ir-cdn.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 2017,
+      "sha256": "3835b4f3401e564c1182fab7077e063f6bc2499bc73f53d360e776635e7f0d79"
+    },
+    {
+      "file": "sing-box/rule-set/geoip-ir-full.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 13698,
+      "sha256": "1b4899d56758df632602b6e41a999557abd5da47f8de828eb314023ae512ed3d"
+    },
+    {
+      "file": "sing-box/rule-set/geoip-ir.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 13275,
+      "sha256": "5311f274b1f60acc9c6cf10b0fed8768cd9f3e12cb407b9dd4aa9c2cbc598097"
+    },
+    {
+      "file": "sing-box/rule-set/geoip-malware.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 78846,
+      "sha256": "ad3b41786f27eff21d091568273913d0b2a926978c417ca3dbb62ee818771729"
+    },
+    {
+      "file": "sing-box/rule-set/geoip-phishing.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 17,
+      "sha256": "e8761df11aa59e7b70efe0f961db00f8f74df9e927d052e5f7f6c337c25c2a34"
+    },
+    {
+      "file": "sing-box/rule-set/geoip-private.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 197,
+      "sha256": "9de5270135d44fb788a710678510bfae8627b3dd79985904c2b9404d262ffcec"
+    },
+    {
+      "file": "sing-box/rule-set/geosite-ads-ir.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 2986,
+      "sha256": "3713d59ada7aa7045873816346cd42e0843b4f8ff917eeb13649fbd45ff0678f"
+    },
+    {
+      "file": "sing-box/rule-set/geosite-ads.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 812097,
+      "sha256": "4fae857a6c69a29954043a4a357e37c1091b82d2c4f3eb1a2f2877a1a2912b86"
+    },
+    {
+      "file": "sing-box/rule-set/geosite-cryptominers.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 3294,
+      "sha256": "a654798d1eb070c3a68d47df6ff3e437942e672d904c89fc52ccd2ca5b32a12f"
+    },
+    {
+      "file": "sing-box/rule-set/geosite-ir.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 231445,
+      "sha256": "8d7e7381bb6db93e5e3752d529ab63c5bbc0673ed5c33543d0b16c21647f76b7"
+    },
+    {
+      "file": "sing-box/rule-set/geosite-malware.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 1050920,
+      "sha256": "a0710fbf13504c57d6a118baf6de25dcb711f68e0596bc73948c324a1f5a197d"
+    },
+    {
+      "file": "sing-box/rule-set/geosite-nsfw.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 342337,
+      "sha256": "986d8e6e5a4030ffa0f48c38bb946d2068176cd96b6ce21439af3745f5c731d1"
+    },
+    {
+      "file": "sing-box/rule-set/geosite-phishing.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 965836,
+      "sha256": "5c80705281eec0bc665d49fd2cd43d82e5ff302dcadd453b4bada0fa3d7b293a"
+    },
+    {
+      "file": "sing-box/rule-set/geosite-private.srs",
+      "entries": 0,
+      "note": "",
+      "bytes": 550,
+      "sha256": "78299b566a68c40d195462815e1669a9036e2043cc17ca7d556181e150c60eac"
+    },
+    {
+      "file": "sing-box/source/geoip-ir-cdn.json",
+      "entries": 380,
+      "note": "",
+      "bytes": 10415,
+      "sha256": "dc0c87d7b9436fa613178bb41a8e98b0a85e3c2cadcc572a2e818fd5cc054aae"
+    },
+    {
+      "file": "sing-box/source/geoip-ir-full.json",
+      "entries": 2637,
+      "note": "",
+      "bytes": 70260,
+      "sha256": "05b316c27002a6134d60e95050adf622649263ed2b3bc0e3f42cb84fb3c93811"
+    },
+    {
+      "file": "sing-box/source/geoip-ir.json",
+      "entries": 2564,
+      "note": "",
+      "bytes": 68224,
+      "sha256": "4c005f244926918c429863c606c559a551557947c98525cd57d026505de24b1a"
+    },
+    {
+      "file": "sing-box/source/geoip-malware.json",
+      "entries": 29068,
+      "note": "",
+      "bytes": 821554,
+      "sha256": "92744099cb6ba03c146026fb5ddc0bb37d9931cf0b008d7c0fe15698fcb236ae"
+    },
+    {
+      "file": "sing-box/source/geoip-phishing.json",
+      "entries": 0,
+      "note": "",
+      "bytes": 69,
+      "sha256": "80e743cb5f37cf1fc5886fab09068b613cd6c268b73df1509e3a348dc2a6601c"
+    },
+    {
+      "file": "sing-box/source/geoip-private.json",
+      "entries": 24,
+      "note": "",
+      "bytes": 636,
+      "sha256": "480890bc7065b1c23e6f1a1942dba8c2201db69cf42a3428f54486cac12e9d14"
+    },
+    {
+      "file": "sing-box/source/geosite-ads-ir.json",
+      "entries": 290,
+      "note": "",
+      "bytes": 7676,
+      "sha256": "9ec65aa705c9c994954aff8cdc98ff74b43dc13854c32c1b1b7a7898a93b032a"
+    },
+    {
+      "file": "sing-box/source/geosite-ads.json",
+      "entries": 90266,
+      "note": "",
+      "bytes": 2858648,
+      "sha256": "3783757ee9032fad05235f9952561722e3499175d7822ac4083504083200c88d"
+    },
+    {
+      "file": "sing-box/source/geosite-cryptominers.json",
+      "entries": 296,
+      "note": "",
+      "bytes": 8326,
+      "sha256": "9ccf702ee3bc8fd3d8c008d8385980e32e02407af0625c0d8cb43dd0cda4bbe1"
+    },
+    {
+      "file": "sing-box/source/geosite-ir.json",
+      "entries": 42708,
+      "note": "",
+      "bytes": 1094977,
+      "sha256": "ad03962ece8d2808c704c675cf46b1ba5473096cc9385fc135a0809aaa5857ac"
+    },
+    {
+      "file": "sing-box/source/geosite-malware.json",
+      "entries": 128509,
+      "note": "",
+      "bytes": 3766334,
+      "sha256": "cf22e7efa0e3ca2059cd099ac06ddc5e235772c29a2e15a196315bc69e10205a"
+    },
+    {
+      "file": "sing-box/source/geosite-nsfw.json",
+      "entries": 52084,
+      "note": "",
+      "bytes": 1384252,
+      "sha256": "967eaa30af0873af934a15e43ef87ce091f378bfb58c796d383985a4c7971840"
+    },
+    {
+      "file": "sing-box/source/geosite-phishing.json",
+      "entries": 109647,
+      "note": "",
+      "bytes": 3351569,
+      "sha256": "9f6eca0306ad86ef38a2af237638fc9a87488807e486c9d0b919a7ac49856076"
+    },
+    {
+      "file": "sing-box/source/geosite-private.json",
+      "entries": 118,
+      "note": "",
+      "bytes": 3673,
+      "sha256": "ff2f7012b67415863ae027c6d52abd03394092e583e2952121c81caebba2a582"
+    },
+    {
+      "file": "smartdns/ads-block.conf",
+      "entries": 90266,
+      "note": "",
+      "bytes": 2858815,
+      "sha256": "80f609794408868907e3f6ec281e7b9c665b41b4b55ac29ff417dc8d4394cb7e"
+    },
+    {
+      "file": "smartdns/ads-ir-block.conf",
+      "entries": 290,
+      "note": "",
+      "bytes": 7819,
+      "sha256": "096f917332709f74e8b49765bcdff7f0759768623266ecf021c2c49318decbef"
+    },
+    {
+      "file": "smartdns/cryptominers-block.conf",
+      "entries": 296,
+      "note": "",
+      "bytes": 8457,
+      "sha256": "fa8dc9bc571d5e0e1cf99a8f4376bbe1aee4b2af590edcd380359ae4f5131f72"
+    },
+    {
+      "file": "smartdns/ir-route.conf",
+      "entries": 42708,
+      "note": "",
+      "bytes": 1351499,
+      "sha256": "4977bbce5c83f5c7bb8f73a6b1aeec126d16e8520084f85320900316e675788e"
+    },
+    {
+      "file": "smartdns/nsfw-block.conf",
+      "entries": 52084,
+      "note": "",
+      "bytes": 1384389,
+      "sha256": "4cdd6b9d8fdd5109f565e264da3bd05c937d379c2d3d9e8b126db0ab473ef1f6"
+    },
+    {
+      "file": "stats.json",
+      "entries": 0,
+      "note": "",
+      "bytes": 55721,
+      "sha256": "6f65d98d0fef0892925c8f8f4bb3c2eeafc45500c45f0f9d0bbc8b5b86a42d07"
+    },
+    {
+      "file": "surge/ads-domain.list",
+      "entries": 90266,
+      "note": "",
+      "bytes": 3129621,
+      "sha256": "da82e19a3f00003f6ab3b3f035ec3d6327b672641f25f427aea792137f2ad93e"
+    },
+    {
+      "file": "surge/ads-domainset.txt",
+      "entries": 90266,
+      "note": "",
+      "bytes": 1956157,
+      "sha256": "bda1f5121d6a3dc23c0afaee425fbd782fc6dd3b14b19b56cf3dd4d0e6912439"
+    },
+    {
+      "file": "surge/ads-ir-domain.list",
+      "entries": 290,
+      "note": "",
+      "bytes": 8697,
+      "sha256": "619dc36fc35ba2d485f8f7e87b0741e2701a99ca68a8d59f40049b0a25193fdc"
+    },
+    {
+      "file": "surge/ads-ir-domainset.txt",
+      "entries": 290,
+      "note": "",
+      "bytes": 4921,
+      "sha256": "dd9280d304d4a9d2f1de7318e1b56436d4b2e09f5e8887f15e467ea9dc442a2e"
+    },
+    {
+      "file": "surge/cryptominers-domain.list",
+      "entries": 296,
+      "note": "",
+      "bytes": 9353,
+      "sha256": "1ed1f93302be7f91606d9df7eff61f2ab07b9d7d5fb5eef480542745ce730578"
+    },
+    {
+      "file": "surge/cryptominers-domainset.txt",
+      "entries": 296,
+      "note": "",
+      "bytes": 5499,
+      "sha256": "2acad5fb85ce121faa7990c370d56e71f89a9528536ea58538608ff57909e8c3"
+    },
+    {
+      "file": "surge/ir-cdn-ip.list",
+      "entries": 380,
+      "note": "",
+      "bytes": 13801,
+      "sha256": "b4d4b20c54c93cb90a03fbee6c181c4e4cb4071c4e7a283ee1de3ef44eed5c33"
+    },
+    {
+      "file": "surge/ir-domain.list",
+      "entries": 42708,
+      "note": "",
+      "bytes": 1223318,
+      "sha256": "e9287f88fc8232070968bb1ab6deb688c740bd4cc8cf7f54dfff7a3b22101372"
+    },
+    {
+      "file": "surge/ir-domainset.txt",
+      "entries": 42708,
+      "note": "",
+      "bytes": 668108,
+      "sha256": "debee616de2b32f53f8368425b343f8c6096b0481433ca2d8898ce4bf91e0970"
+    },
+    {
+      "file": "surge/ir-full-ip.list",
+      "entries": 2637,
+      "note": "",
+      "bytes": 92410,
+      "sha256": "3ff1969f98f2cb1661dfe66b2f8ea49e6331817587a94c11345d96e8a69ac195"
+    },
+    {
+      "file": "surge/ir-ip.list",
+      "entries": 2564,
+      "note": "",
+      "bytes": 89640,
+      "sha256": "198dc2f815fed87766207ffc2f069b65080fa966a01e56fd992fd41a6814f1c8"
+    },
+    {
+      "file": "surge/malware-domainset.txt",
+      "entries": 128509,
+      "note": "",
+      "bytes": 2481396,
+      "sha256": "e75c291ebffd1156ce5da3943d6b6c65ba68939c58e7bd253cda9941644c847b"
+    },
+    {
+      "file": "surge/malware-ip.list",
+      "entries": 29068,
+      "note": "",
+      "bytes": 1054305,
+      "sha256": "9478b4d21325357c722cccb46575f2ff08775a25c6f54f1a35383ba1ace17079"
+    },
+    {
+      "file": "surge/nsfw-domain.list",
+      "entries": 52084,
+      "note": "",
+      "bytes": 1540649,
+      "sha256": "cdfab94572944c80c6cc87f1e4c5092b064bee4e8b5824afd2c7fdcb016e886a"
+    },
+    {
+      "file": "surge/nsfw-domainset.txt",
+      "entries": 52084,
+      "note": "",
+      "bytes": 863551,
+      "sha256": "7c25d4a1b60e42e90b47a8639df78020ac54fd664745fd6a72b2cad35e4adac0"
+    },
+    {
+      "file": "surge/phishing-domainset.txt",
+      "entries": 109647,
+      "note": "",
+      "bytes": 2255231,
+      "sha256": "b1c3e48394889cd5e0f7b09482f46fb260adedaa575864f223fe4e784ff56ab8"
+    },
+    {
+      "file": "surge/phishing-ip.list",
+      "entries": 0,
+      "note": "",
+      "bytes": 204,
+      "sha256": "024d896a4bc76afea5c91e8971060f2847556c87be17490aad927d82412d849d"
+    },
+    {
+      "file": "surge/private-domain.list",
+      "entries": 118,
+      "note": "",
+      "bytes": 4142,
+      "sha256": "833c56cb3d0e9d65f8e17c25d823a7b068214faf6fe08e27810f013332a131d6"
+    },
+    {
+      "file": "surge/private-domainset.txt",
+      "entries": 118,
+      "note": "",
+      "bytes": 2608,
+      "sha256": "42c4b2ff634a2e25439a8e5ef9b7a77d617aa557cf079ca4cfddd80c4be91fc7"
+    },
+    {
+      "file": "surge/private-ip.list",
+      "entries": 24,
+      "note": "",
+      "bytes": 996,
+      "sha256": "de202893b9e1115507023085b32a2e65792c2df00c4d2db06ef27519a067812c"
+    },
+    {
+      "file": "text/ads-domains.txt",
+      "entries": 90266,
+      "note": "",
+      "bytes": 1865882,
+      "sha256": "aa8356622c17486f14c9a2e5ca46b6d52ad95b6f8888b57e8300e06085b916e5"
+    },
+    {
+      "file": "text/ads-ir-domains.txt",
+      "entries": 290,
+      "note": "",
+      "bytes": 4622,
+      "sha256": "1b0a011a90c917b87399f0632672e786bd2b6d9c5a79c3ebd82f42c32ed1060f"
+    },
+    {
+      "file": "text/block-all-domains.txt",
+      "entries": 265803,
+      "note": "",
+      "bytes": 5159045,
+      "sha256": "22c70d1f10912af4a8764d87ba57a942cf37efc86c68fa21a2919dca1f6c4d82"
+    },
+    {
+      "file": "text/cryptominers-domains.txt",
+      "entries": 296,
+      "note": "",
+      "bytes": 5194,
+      "sha256": "c7decfde9253dc7b4c952f0d9dad211a8d81404b7c023f2f3f9805af33e6f282"
+    },
+    {
+      "file": "text/ir-all.txt",
+      "entries": 2564,
+      "note": "",
+      "bytes": 40269,
+      "sha256": "668ce2fd892720584668177bffccf32cb3411318389fcc8d9cdd8b597761d161"
+    },
+    {
+      "file": "text/ir-cdn-all.txt",
+      "entries": 380,
+      "note": "",
+      "bytes": 6530,
+      "sha256": "38e10cb280a11ea0095a598a2fbb42dbd19fb02d927fe027e0579dbfd60c75fd"
+    },
+    {
+      "file": "text/ir-cdn-ipv4.txt",
+      "entries": 343,
+      "note": "",
+      "bytes": 5884,
+      "sha256": "e48cbc83a7ec4620bd42eede18611ca2ca6bcad8f22db5232596522c9780313d"
+    },
+    {
+      "file": "text/ir-cdn-ipv6.txt",
+      "entries": 37,
+      "note": "",
+      "bytes": 1017,
+      "sha256": "93a3c50a486c07eb7d04b4e196bb9968817c5f83a4ac7d9da06687ade4356550"
+    },
+    {
+      "file": "text/ir-domains.txt",
+      "entries": 42708,
+      "note": "",
+      "bytes": 625391,
+      "sha256": "41c2cef8e43594a9320955dea47005780923b23ac3617e6d2508d768e71f0ace"
+    },
+    {
+      "file": "text/ir-full-all.txt",
+      "entries": 2637,
+      "note": "",
+      "bytes": 41650,
+      "sha256": "96fc394e1315a2755e154fb7a9490dafbd7cd6add086bdf6fa21bc9edfbe2af0"
+    },
+    {
+      "file": "text/ir-full-ipv4.txt",
+      "entries": 1994,
+      "note": "",
+      "bytes": 31761,
+      "sha256": "bd2d4c48590af73cf1d8817962a3e6a97e04ad755004cc7430b739d897732633"
+    },
+    {
+      "file": "text/ir-full-ipv6.txt",
+      "entries": 643,
+      "note": "",
+      "bytes": 10362,
+      "sha256": "25e60c02605ec47ca9fcc33ec7f3e557879fda0be185767880f0fba1bee0b1b4"
+    },
+    {
+      "file": "text/ir-ipv4.txt",
+      "entries": 1923,
+      "note": "",
+      "bytes": 30421,
+      "sha256": "c6d2832296e251e14782fabca18f5e0bbd5f68253a16223078f6cf6a52b378a8"
+    },
+    {
+      "file": "text/ir-ipv6.txt",
+      "entries": 641,
+      "note": "",
+      "bytes": 10173,
+      "sha256": "7b42e6488ad707864a6570fecc23e14e87b5fa888a6c0b959e4d511cbffb0e6b"
+    },
+    {
+      "file": "text/malware-all.txt",
+      "entries": 29068,
+      "note": "",
+      "bytes": 501999,
+      "sha256": "4455179a05f865908422975479de6cf7c6d2d20567d6eacf656ee1543e0aaf6a"
+    },
+    {
+      "file": "text/malware-domains.txt",
+      "entries": 128509,
+      "note": "",
+      "bytes": 2352878,
+      "sha256": "1c577265df71ab1a4b080deaa06a21d4061535d34282573f120a8fca0fe48d1c"
+    },
+    {
+      "file": "text/malware-ipv4.txt",
+      "entries": 29068,
+      "note": "",
+      "bytes": 502000,
+      "sha256": "d21bb413681f30384a9b3a890259042a054f28dbea5006b89dd9914dcd9ad2ed"
+    },
+    {
+      "file": "text/nsfw-domains.txt",
+      "entries": 52084,
+      "note": "",
+      "bytes": 811458,
+      "sha256": "01f5594f6b51b0a51c4c738603f065537475cdd9093309a51d31966454eab33a"
+    },
+    {
+      "file": "text/phishing-all.txt",
+      "entries": 0,
+      "note": "",
+      "bytes": 190,
+      "sha256": "01da742b7d59f7b0b939f475b2ae4c1a30981a3aff0a80e0e0162379daf8b5ab"
+    },
+    {
+      "file": "text/phishing-domains.txt",
+      "entries": 109647,
+      "note": "",
+      "bytes": 2145575,
+      "sha256": "3785dd96323848ae6e3ac2ba239ace3fe5a3e259c3386ba8d1d0bc1c67035b0b"
+    },
+    {
+      "file": "text/private-all.txt",
+      "entries": 24,
+      "note": "",
+      "bytes": 516,
+      "sha256": "a749e7a079087f69c01a3d8b07f46251015bda95e40ddc74e58fc25b5eea7617"
+    },
+    {
+      "file": "text/private-domains.txt",
+      "entries": 118,
+      "note": "",
+      "bytes": 2482,
+      "sha256": "7c5c23a5f7e5a5877f09f65b541ae0823de85d1686a4be41b2786b267e11af3e"
+    },
+    {
+      "file": "text/private-ipv4.txt",
+      "entries": 14,
+      "note": "",
+      "bytes": 409,
+      "sha256": "73b35215f599644759f14718fe65b1e944e0f5bdcbff753ab9b3f847c8454ed1"
+    },
+    {
+      "file": "text/private-ipv6.txt",
+      "entries": 10,
+      "note": "",
+      "bytes": 328,
+      "sha256": "47f0438f76064ab97ddad3386b03d6299851af48185c85f365ea75bacf1f3096"
+    },
+    {
+      "file": "unbound/ads-block.conf",
+      "entries": 90266,
+      "note": "",
+      "bytes": 4844683,
+      "sha256": "09d8387e3317577ac4591a56c69b8f0bb65fe23960a53929cd6e4771c2084f27"
+    },
+    {
+      "file": "unbound/ads-ir-block.conf",
+      "entries": 290,
+      "note": "",
+      "bytes": 14215,
+      "sha256": "d2ba931fe7dc6b8003099ee76472480cd9c73f0c7007b33ff0f60d8db11eba3c"
+    },
+    {
+      "file": "unbound/cryptominers-block.conf",
+      "entries": 296,
+      "note": "",
+      "bytes": 14985,
+      "sha256": "e940748fe10c05a74507dcd8e60e60bb72d90702a50cf3f51213d49c3a084f46"
+    },
+    {
+      "file": "unbound/ir-route.conf",
+      "entries": 42708,
+      "note": "",
+      "bytes": 3059779,
+      "sha256": "6ded347e8174dc89cf8023bd74a3b4c73a2e45c0667d801392bf3cff6d9006d5"
+    },
+    {
+      "file": "unbound/nsfw-block.conf",
+      "entries": 52084,
+      "note": "",
+      "bytes": 2530253,
+      "sha256": "d0f006c1efb2e69f850cbdd0d3aaaa84a01e04f52c4e50e9bb657c78225b015a"
+    },
+    {
+      "file": "wireguard/ir-allowedips.conf",
+      "entries": 2564,
+      "note": "",
+      "bytes": 42857,
+      "sha256": "e0c9eca229c4d51f4bf79df853ae4abbbd7ddd21f05f6dacf447fb3452af91fa"
+    },
+    {
+      "file": "wireguard/ir-cdn-allowedips.conf",
+      "entries": 380,
+      "note": "",
+      "bytes": 6934,
+      "sha256": "8feafd96eef3787f27a56e672ec57536dd95ea2833a78f1ce75d43a3ecc07c20"
+    },
+    {
+      "file": "wireguard/ir-exclude-allowedips.conf",
+      "entries": 8481,
+      "note": "",
+      "bytes": 138497,
+      "sha256": "4f833e35fc4e5c376c65e834ba159e73059f7e98903f7087d17283f8ef8e8e5a"
+    },
+    {
+      "file": "wireguard/ir-exclude-dualstack-allowedips.conf",
+      "entries": 13301,
+      "note": "",
+      "bytes": 215456,
+      "sha256": "8744cd1e276c8597020cb1d0147fdf1067632f8ff48874338484c8ac882593d5"
+    },
+    {
+      "file": "wireguard/ir-full-allowedips.conf",
+      "entries": 2637,
+      "note": "",
+      "bytes": 44311,
+      "sha256": "be94cf7e98818f9f5992af44ba188cc1461f98236276450a8a6ade75147e15d4"
+    },
+    {
+      "file": "wireguard/ir-full-exclude-allowedips.conf",
+      "entries": 9288,
+      "note": "",
+      "bytes": 152227,
+      "sha256": "872ba4a5fb63f40bb86d86171ff82aabb29375bbfefdcc9294e71f0f1bf0ed35"
+    },
+    {
+      "file": "wireguard/ir-full-exclude-dualstack-allowedips.conf",
+      "entries": 14164,
+      "note": "",
+      "bytes": 230256,
+      "sha256": "be6ebfee56c3c8ffe89994bb1be83b6a64ca7524cd33005806b6fff778c2dd3c"
+    },
+    {
+      "file": "wireguard/malware-allowedips.conf",
+      "entries": 29068,
+      "note": "",
+      "bytes": 531091,
+      "sha256": "684ef0eb606f88c8e720881a38ae84bc1a7919fce240d7dd4493974e2de6ebfa"
+    },
+    {
+      "file": "wireguard/phishing-allowedips.conf",
+      "entries": 0,
+      "note": "",
+      "bytes": 216,
+      "sha256": "2a7003fad6710ea4f3be5384bdc79a0b0b2b6dae0d0047a6e28af05085da4b2c"
+    },
+    {
+      "file": "wireguard/private-allowedips.conf",
+      "entries": 24,
+      "note": "",
+      "bytes": 564,
+      "sha256": "e0fd75770050c2999e137244adeea9aa3706686441fa9f058a33555d8f3f3494"
+    },
+    {
+      "file": "xray/geoip-lite.dat",
+      "entries": 5605,
+      "note": "",
+      "bytes": 72066,
+      "sha256": "0ee74dd5038dd97cbbaad0435afa2cc58a8c15c994ab26df832daba07b61482e"
+    },
+    {
+      "file": "xray/geoip.dat",
+      "entries": 34673,
+      "note": "",
+      "bytes": 362771,
+      "sha256": "994d3dce3356719f3fc513cfb64af2c4ab01948bbc45a18d1188d9b8b5a4489f"
+    },
+    {
+      "file": "xray/geosite-lite.dat",
+      "entries": 85826,
+      "note": "",
+      "bytes": 1686096,
+      "sha256": "c0d33a397fb70bc21a3152ed9c1d1845152fdf86fb9b17ec019c597e6b7305ed"
+    },
+    {
+      "file": "xray/geosite-security.dat",
+      "entries": 418984,
+      "note": "",
+      "bytes": 10329295,
+      "sha256": "2911f43271b2b026d3baf91ff42bb3093df5ebda334cb12bf6905142047c8874"
+    },
+    {
+      "file": "xray/geosite.dat",
+      "entries": 557184,
+      "note": "",
+      "bytes": 13092943,
+      "sha256": "b9d7667dbf5cba140aeb6180722bfba2ff700c29d7a8242b5eca25369f2c74ab"
+    },
+    {
+      "file": "xray/routing-rules.json",
+      "entries": 4,
+      "note": "",
+      "bytes": 865,
+      "sha256": "5b20c17677cd9091b7eecb7634965965f62343b9fed2b2c08e0853f3be76cbf1"
+    }
+  ]
+}
