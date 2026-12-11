@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 19237,
+  "entries": 177,
+  "etag": "W/\"06b5489665e7eee538ad97a5b08a5f2cad44e2c213c7dec9ea8239073366e347\"",
+  "homepage": "https://github.com/AdguardTeam/AdGuardSDNSFilter",
+  "invalid": 0,
+  "last_modified": "",
+  "license": "GPL-3.0",
+  "sha256": "f6953e2333f0f6def760c87f3d594f2ca82d40c9487673876e337433b0f3ac9f",
+  "url_used": "https://raw.githubusercontent.com/AdguardTeam/AdGuardSDNSFilter/master/Filters/exceptions.txt",
+  "validated_at": "2026-12-11T19:57:15Z"
+}

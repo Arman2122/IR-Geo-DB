@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 4993,
+  "entries": 1,
+  "etag": "",
+  "homepage": "https://www.ripe.net/manage-ips-and-asns/db/",
+  "invalid": 0,
+  "last_modified": "",
+  "license": "RIPE Database (public)",
+  "sha256": "5301f6581d8f4f4c16237687491b93c9b8a3278dd9d06508ba640ef2ffda74f9",
+  "url_used": "https://rest.db.ripe.net/search.json?query-string=ORG-VVHL1-RIPE&inverse-attribute=org&type-filter=aut-num&flags=no-referenced",
+  "validated_at": "2026-12-11T19:57:15Z"
+}

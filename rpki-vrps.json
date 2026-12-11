@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 109107794,
+  "entries": 1045714,
+  "etag": "",
+  "homepage": "https://www.rpki-client.org",
+  "invalid": 0,
+  "last_modified": "Fri, 11 Dec 2026 19:51:41 GMT",
+  "license": "ISC / RPKI public data",
+  "sha256": "ff9050926508a898d2aa20aa4f4412b01cf114250856faee1ad9b181e11c14a0",
+  "url_used": "https://console.rpki-client.org/vrps.json",
+  "validated_at": "2026-12-11T19:57:15Z"
+}

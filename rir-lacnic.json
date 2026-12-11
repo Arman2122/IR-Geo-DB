@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 4597968,
+  "entries": 0,
+  "etag": "\"4628d0-66252ecafda28\"",
+  "homepage": "https://www.nro.net/about/rirs/statistics/",
+  "invalid": 0,
+  "last_modified": "Fri, 11 Dec 2026 03:02:38 GMT",
+  "license": "Registry public data",
+  "sha256": "6433a494ec2532ca40cc1f11c991d5227eeed018020b4d99e1cd7dd5cb12e64e",
+  "url_used": "https://ftp.lacnic.net/pub/stats/lacnic/delegated-lacnic-extended-latest",
+  "validated_at": "2026-12-11T19:57:15Z"
+}

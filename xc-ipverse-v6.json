@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 8777,
+  "entries": 578,
+  "etag": "W/\"1c7742de2154bd51e48783384da9baf8b5d12f61679301301e3b50150ad3cb8e\"",
+  "homepage": "https://github.com/ipverse/rir-ip",
+  "invalid": 0,
+  "last_modified": "",
+  "license": "Public domain",
+  "sha256": "9f169879eb69485f4388c9959b2e93330fff0533befedb75167f0f6e9fba1b6b",
+  "url_used": "https://raw.githubusercontent.com/ipverse/rir-ip/master/country/ir/ipv6-aggregated.txt",
+  "validated_at": "2026-12-11T19:57:15Z"
+}
