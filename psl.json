@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 353850,
+  "entries": 10611,
+  "etag": "W/\"07fdf5994424c00d5c13c30dfdd47d25\"",
+  "homepage": "https://publicsuffix.org",
+  "invalid": 0,
+  "last_modified": "Fri, 18 Dec 2026 13:32:02 GMT",
+  "license": "MPL-2.0",
+  "sha256": "6b5c49ce1c462b04ebeab445561f046fba96546de629df84c0b10765015d278c",
+  "url_used": "https://publicsuffix.org/list/public_suffix_list.dat",
+  "validated_at": "2026-12-19T09:31:30Z"
+}
