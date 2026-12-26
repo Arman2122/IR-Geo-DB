@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 250732,
+  "entries": 1180,
+  "etag": "\"6b2bcfc5-3d36c\"",
+  "homepage": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/addressranges.htm",
+  "invalid": 0,
+  "last_modified": "Wed, 23 Dec 2026 13:42:29 GMT",
+  "license": "Provider-published",
+  "sha256": "c7eb797cb104f5e84de43a19243bd96b2942ef8f7f26cc34d3311db9564af4be",
+  "url_used": "https://docs.oracle.com/en-us/iaas/tools/public_ip_ranges.json",
+  "validated_at": "2026-12-26T10:28:11Z"
+}
