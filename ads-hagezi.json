@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 2100502,
+  "entries": 102330,
+  "etag": "W/\"67df0026693a741389a7c3825712deb4075b1db23e2b924c1fa1699858dcc887\"",
+  "homepage": "https://github.com/hagezi/dns-blocklists",
+  "invalid": 0,
+  "last_modified": "",
+  "license": "GPL-3.0",
+  "sha256": "0e89f0fec88b6e0a34922261082df2f1dc09d9a52b76f2d78933392e6f77cd3d",
+  "url_used": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/light-onlydomains.txt",
+  "validated_at": "2027-01-02T10:41:45Z"
+}

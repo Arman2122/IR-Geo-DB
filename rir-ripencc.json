@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 18170536,
+  "entries": 3419,
+  "etag": "\"6b38332a-11542a8\"",
+  "homepage": "https://www.nro.net/about/rirs/statistics/",
+  "invalid": 0,
+  "last_modified": "Fri, 01 Jan 2027 23:13:46 GMT",
+  "license": "Registry public data",
+  "sha256": "0623b18d1297e97b5c0457088e15523d9185cd772af2c84c50fd57be5575c859",
+  "url_used": "https://ftp.ripe.net/pub/stats/ripencc/delegated-ripencc-extended-latest",
+  "validated_at": "2027-01-02T10:41:45Z"
+}

@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 2716742,
+  "entries": 129209,
+  "etag": "W/\"6b38d407-297446\"",
+  "homepage": "https://cert.pl/en/warning-list/",
+  "invalid": 0,
+  "last_modified": "Sat, 02 Jan 2027 10:40:07 GMT",
+  "license": "free for any use",
+  "sha256": "f4d7125bf67fddf3f6be740d9630cd2094fa460eb3c8bb72c1924db3030c42e3",
+  "url_used": "https://hole.cert.pl/domains/v2/domains.txt",
+  "validated_at": "2027-01-02T10:41:45Z"
+}

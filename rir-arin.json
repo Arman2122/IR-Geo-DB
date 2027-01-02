@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 13020142,
+  "entries": 0,
+  "etag": "\"6b37b17c-c6abee\"",
+  "homepage": "https://www.nro.net/about/rirs/statistics/",
+  "invalid": 0,
+  "last_modified": "Fri, 01 Jan 2027 14:00:28 GMT",
+  "license": "Registry public data",
+  "sha256": "eeeabeac10eded5decbcd7c1f3b517f0a936b9d98b062860c95b38fcb5ddaa6f",
+  "url_used": "https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest",
+  "validated_at": "2027-01-02T10:41:45Z"
+}

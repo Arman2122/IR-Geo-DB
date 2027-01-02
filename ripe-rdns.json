@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 24399160,
+  "entries": 656702,
+  "etag": "\"6b383516-1744d38\"",
+  "homepage": "https://www.ripe.net/manage-ips-and-asns/db/",
+  "invalid": 0,
+  "last_modified": "Fri, 01 Jan 2027 23:21:58 GMT",
+  "license": "RIPE Database (public)",
+  "sha256": "938e85f236f7ca18732b5f350c1467264aa0f83330a6f502c216f18ae37254df",
+  "url_used": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.domain.gz",
+  "validated_at": "2027-01-02T10:41:45Z"
+}

@@ -1,0 +1,13 @@
+{
+  "attribution": "",
+  "bytes": 2790000,
+  "entries": 18039,
+  "etag": "\"65dce39fe4777143a6a4c04dfaab22ec\"",
+  "homepage": "https://ip-ranges.amazonaws.com",
+  "invalid": 0,
+  "last_modified": "Sat, 02 Jan 2027 09:57:02 GMT",
+  "license": "Provider-published",
+  "sha256": "751f207b5f3223924b68becf6bb3701bb96e23d74f08ba87bf6147474b3b5388",
+  "url_used": "https://ip-ranges.amazonaws.com/ip-ranges.json",
+  "validated_at": "2027-01-02T10:41:45Z"
+}
